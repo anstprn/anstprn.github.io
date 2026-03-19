@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7과 꺼졌다가 다시 켜 보세요 — Интерактивный урок</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Bebas+Neue&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --orange: #FF6B2B;
+  --orange2: #FF8C55;
+  --orange-pale: #FFF3EC;
+  --blue: #1D4ED8;
+  --blue2: #3B82F6;
+  --blue-pale: #EFF6FF;
+  --green: #059669;
+  --green2: #10B981;
+  --green-pale: #ECFDF5;
+  --red: #DC2626;
+  --red-pale: #FEF2F2;
+  --yellow: #D97706;
+  --yellow2: #F59E0B;
+  --purple: #7C3AED;
+  --purple2: #A78BFA;
+  --dark: #0F172A;
+  --dark2: #1E293B;
+  --dark3: #334155;
+  --mid: #64748B;
+  --light: #F1F5F9;
+  --white: #FFFFFF;
+  --r: 14px;
+  --sh: 0 2px 16px rgba(0,0,0,0.12);
+  --sh2: 0 8px 32px rgba(0,0,0,0.18);
+  --fs-base: 18px;
+  --fs-sm: 15px;
+  --fs-lg: 21px;
+  --fs-xl: 26px;
+  --fs-h1: clamp(32px, 6vw, 56px);
+  --fs-h2: clamp(22px, 4vw, 32px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: var(--fs-base);
+  background: var(--dark);
+  color: var(--white);
+  min-height: 100vh;
+  line-height: 1.7;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 15% 10%, rgba(255,107,43,0.10) 0%, transparent 60%),
+              radial-gradient(ellipse 60% 50% at 85% 85%, rgba(29,78,216,0.10) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ══ TOPBAR ══ */
+#topbar {
+  position: fixed; top:0; left:0; right:0; z-index:100;
+  background: rgba(15,23,42,0.94);
+  backdrop-filter: blur(14px);
+  border-bottom: 1.5px solid rgba(255,107,43,0.2);
+  padding: 10px 20px;
+  display: flex; align-items: center; gap: 14px;
+}
+.tb-title {
+  font-family: 'Bebas Neue'; font-size: 20px;
+  letter-spacing: 2px; color: var(--orange); white-space: nowrap;
+}
+.prog-wrap { flex:1; height:10px; background:rgba(255,255,255,0.08); border-radius:99px; overflow:hidden; }
+#prog-bar { height:100%; background: linear-gradient(90deg, var(--orange), #FCD34D); border-radius:99px; width:0%; transition: width 0.7s cubic-bezier(.34,1.56,.64,1); }
+.score-tag {
+  background: rgba(255,107,43,0.14); border: 1.5px solid rgba(255,107,43,0.4);
+  border-radius: 99px; padding: 5px 16px;
+  font-family: 'JetBrains Mono'; font-size: 15px; color: var(--orange2); white-space: nowrap;
+}
+.steps-row {
+  display: flex; gap: 6px; align-items: center;
+}
+.sd { width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,0.12); transition:.3s; cursor:pointer; }
+.sd.done { background: var(--green2); }
+.sd.cur { background: var(--orange); box-shadow: 0 0 8px rgba(255,107,43,0.6); transform:scale(1.5); }
+
+/* ══ SCREENS ══ */
+.screen { display:none; padding: 90px 0 60px; min-height:100vh; position:relative; z-index:1; }
+.screen.active { display:block; animation: fadeUp .45s ease; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(22px); } to { opacity:1; transform:translateY(0); } }
+.wrap { max-width: 820px; margin: 0 auto; padding: 0 20px; }
+
+/* ══ TAGS / LABELS ══ */
+.tag {
+  display: inline-flex; align-items:center; gap:6px;
+  padding: 6px 18px; border-radius:99px; font-size: 13px; font-weight:700;
+  letter-spacing:2px; text-transform:uppercase; margin-bottom:16px;
+}
+.tag-orange { background:rgba(255,107,43,0.14); border:1.5px solid rgba(255,107,43,0.35); color:var(--orange2); }
+.tag-blue { background:rgba(29,78,216,0.14); border:1.5px solid rgba(29,78,216,0.35); color:#93C5FD; }
+.tag-green { background:rgba(5,150,105,0.14); border:1.5px solid rgba(5,150,105,0.35); color:#6EE7B7; }
+.tag-purple { background:rgba(124,58,237,0.12); border:1.5px solid rgba(124,58,237,0.35); color:var(--purple2); }
+.tag-red { background:rgba(220,38,38,0.12); border:1.5px solid rgba(220,38,38,0.35); color:#FCA5A5; }
+
+/* ══ HEADINGS ══ */
+h1 { font-family:'Bebas Neue'; font-size:var(--fs-h1); letter-spacing:2px; line-height:1; }
+h2 { font-size:var(--fs-h2); font-weight:900; line-height:1.2; margin-bottom:10px; }
+h3 { font-size:var(--fs-xl); font-weight:700; margin-bottom:8px; }
+.sub { color:#94A3B8; font-size:var(--fs-base); line-height:1.7; margin-bottom:24px; }
+.ru-note { font-size:var(--fs-sm); color:#CBD5E1; font-style:italic; }
+
+/* ══ CARDS ══ */
+.card {
+  background:rgba(255,255,255,0.04); border:1.5px solid rgba(255,255,255,0.09);
+  border-radius:var(--r); padding:24px 28px; margin-bottom:16px;
+  transition: border-color .2s;
+}
+.card:hover { border-color: rgba(255,107,43,0.25); }
+.card.correct { border-color:var(--green2)!important; background:rgba(16,185,129,0.07)!important; animation:popIn .4s cubic-bezier(.34,1.56,.64,1); }
+.card.wrong { border-color:var(--red)!important; background:rgba(220,38,38,0.07)!important; animation:shake .4s; }
+@keyframes popIn { 0%{transform:scale(.96)} 60%{transform:scale(1.03)} 100%{transform:scale(1)} }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+
+.card-blue { background:rgba(29,78,216,0.08); border-color:rgba(59,130,246,0.25); }
+.card-orange { background:rgba(255,107,43,0.07); border-color:rgba(255,107,43,0.3); }
+.card-green { background:rgba(5,150,105,0.07); border-color:rgba(16,185,129,0.3); }
+.card-yellow { background:rgba(217,119,6,0.07); border-color:rgba(245,158,11,0.3); }
+.card-purple { background:rgba(124,58,237,0.07); border-color:rgba(167,139,250,0.3); }
+.card-red { background:rgba(220,38,38,0.06); border-color:rgba(252,165,165,0.3); }
+
+/* ══ GRAMMAR BOX ══ */
+.gram-box {
+  background:rgba(29,78,216,0.1); border:1.5px solid rgba(59,130,246,0.3);
+  border-radius:var(--r); padding:22px 26px; margin-bottom:18px;
+}
+.gram-title { font-family:'JetBrains Mono'; font-size:22px; color:#93C5FD; font-weight:700; margin-bottom:12px; }
+.gram-rule { font-size:var(--fs-sm); color:#CBD5E1; margin-bottom:14px; line-height:1.7; }
+.gram-rule strong { color:#93C5FD; }
+
+.example-list { list-style:none; }
+.example-list li { padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.07); font-size:var(--fs-base); line-height:1.7; }
+.example-list li:last-child { border:none; }
+.example-list li .ko { font-size:var(--fs-lg); margin-bottom:3px; }
+.example-list li .ru { font-size:var(--fs-sm); color:#94A3B8; }
+.example-list li strong { color:var(--orange2); }
+
+/* ══ COMPARE TABLE ══ */
+.cmp-table { width:100%; border-collapse:collapse; margin:16px 0; font-size:var(--fs-sm); }
+.cmp-table th { background:rgba(255,255,255,0.07); padding:12px 16px; text-align:left; font-weight:700; border:1px solid rgba(255,255,255,0.1); }
+.cmp-table td { padding:12px 16px; border:1px solid rgba(255,255,255,0.1); vertical-align:top; line-height:1.7; }
+.cmp-table tr:nth-child(even) td { background:rgba(255,255,255,0.02); }
+.cmp-table .th-orange { background:rgba(255,107,43,0.2); color:var(--orange2); }
+.cmp-table .th-blue { background:rgba(29,78,216,0.2); color:#93C5FD; }
+.cmp-table .good { color:#6EE7B7; }
+.cmp-table .bad { color:#FCA5A5; }
+
+/* ══ BUTTONS ══ */
+.btn {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:13px 26px; border-radius:99px; border:none; cursor:pointer;
+  font-family:'Noto Sans KR'; font-size:var(--fs-base); font-weight:700;
+  transition:all .2s cubic-bezier(.34,1.56,.64,1); text-decoration:none;
+}
+.btn-p { background:linear-gradient(135deg, var(--orange), #E84A00); color:#fff; box-shadow:0 4px 18px rgba(255,107,43,0.38); }
+.btn-p:hover { transform:translateY(-2px) scale(1.03); box-shadow:0 8px 26px rgba(255,107,43,0.48); }
+.btn-s { background:rgba(255,255,255,0.07); border:1.5px solid rgba(255,255,255,0.18); color:#fff; }
+.btn-s:hover { background:rgba(255,255,255,0.13); transform:translateY(-1px); }
+.btn-green { background:rgba(5,150,105,0.18); border:1.5px solid rgba(16,185,129,0.4); color:#6EE7B7; }
+.btn-green:hover { background:rgba(5,150,105,0.28); }
+.btn-opt {
+  width:100%; background:rgba(255,255,255,0.05); border:1.5px solid rgba(255,255,255,0.12);
+  color:#fff; border-radius:12px; padding:16px 20px; text-align:left;
+  justify-content:flex-start; margin-bottom:10px; font-size:var(--fs-base);
+}
+.btn-opt:hover { background:rgba(255,107,43,0.1); border-color:rgba(255,107,43,0.45); transform:translateX(4px); }
+.btn-opt.sc { background:rgba(16,185,129,0.12); border-color:var(--green2); color:#6EE7B7; }
+.btn-opt.sw { background:rgba(220,38,38,0.1); border-color:var(--red); color:#FCA5A5; }
+
+/* ══ VOCAB FLASHCARDS ══ */
+.fc-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(155px,1fr)); gap:12px; margin-bottom:20px; }
+.fc { aspect-ratio:2/3; cursor:pointer; perspective:1000px; border-radius:14px; }
+.fc-inner { width:100%; height:100%; position:relative; transform-style:preserve-3d; transition:transform .65s cubic-bezier(.4,0,.2,1); }
+.fc.flip .fc-inner { transform:rotateY(180deg); }
+.fc-f, .fc-b {
+  position:absolute; inset:0; border-radius:14px; backface-visibility:hidden;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:14px; text-align:center; border:1.5px solid rgba(255,255,255,0.1);
+}
+.fc-f { background:linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03)); font-size:44px; }
+.fc-b { background:linear-gradient(145deg, rgba(255,107,43,0.2), rgba(255,69,0,0.1)); border-color:rgba(255,107,43,0.4); transform:rotateY(180deg); }
+.fc-b .fc-ko { font-size:16px; font-weight:700; color:var(--orange2); margin-bottom:4px; }
+.fc-b .fc-ru { font-size:13px; color:#94A3B8; margin-bottom:4px; line-height:1.4; }
+.fc-b .fc-en { font-size:12px; color:#64748B; }
+.fc-b .fc-prob { font-size:13px; color:#FCD34D; margin-top:6px; font-weight:600; }
+
+/* ══ INPUT ══ */
+.inp {
+  background:rgba(255,255,255,0.07); border:1.5px solid rgba(255,255,255,0.2);
+  border-radius:10px; color:#fff; font-family:'Noto Sans KR'; font-size:var(--fs-base);
+  padding:10px 16px; outline:none; transition:border-color .2s;
+}
+.inp:focus { border-color:var(--orange); }
+.inp.ok { border-color:var(--green2); background:rgba(16,185,129,0.1); }
+.inp.no { border-color:var(--red); background:rgba(220,38,38,0.08); }
+
+select.inp { cursor:pointer; }
+select.inp option { background:var(--dark2); }
+
+/* ══ FEEDBACK ══ */
+.fb { border-radius:12px; padding:14px 20px; font-size:var(--fs-base); line-height:1.6; margin-top:12px; display:none; }
+.fb.show { display:block; animation:fadeUp .3s ease; }
+.fb-ok { background:rgba(16,185,129,0.13); border:1.5px solid rgba(16,185,129,0.35); color:#6EE7B7; }
+.fb-no { background:rgba(220,38,38,0.1); border:1.5px solid rgba(220,38,38,0.35); color:#FCA5A5; }
+.fb-tip { background:rgba(245,158,11,0.1); border:1.5px solid rgba(245,158,11,0.35); color:#FCD34D; }
+.fb-info { background:rgba(59,130,246,0.1); border:1.5px solid rgba(59,130,246,0.35); color:#93C5FD; }
+
+/* ══ DRAG DROP ══ */
+.drag-item {
+  background:rgba(255,107,43,0.12); border:1.5px dashed rgba(255,107,43,0.45);
+  border-radius:10px; padding:12px 18px; cursor:grab; font-size:var(--fs-base);
+  font-weight:600; text-align:center; color:var(--orange2); user-select:none;
+  transition:.2s;
+}
+.drag-item:hover { background:rgba(255,107,43,0.2); transform:scale(1.02); }
+.drag-item.used { opacity:.3; pointer-events:none; }
+.drop-z {
+  background:rgba(255,255,255,0.03); border:1.5px dashed rgba(255,255,255,0.15);
+  border-radius:10px; padding:12px 16px; min-height:52px; color:#64748B;
+  display:flex; align-items:center; gap:10px; font-size:var(--fs-base); transition:.2s;
+}
+.drop-z.over { border-color:var(--orange); background:rgba(255,107,43,0.08); }
+.drop-z.filled { border-color:var(--green2); background:rgba(16,185,129,0.08); color:#6EE7B7; }
+.drop-z.wrong-drop { border-color:var(--red); animation:shake .4s; }
+
+/* ══ TOGGLE ══ */
+.tog { display:flex; gap:8px; flex-wrap:wrap; }
+.tog input { display:none; }
+.tog label {
+  padding:8px 20px; border:1.5px solid rgba(255,255,255,0.15); border-radius:99px;
+  cursor:pointer; font-size:var(--fs-base); color:#94A3B8; transition:.2s;
+}
+.tog input:checked + label { border-color:var(--orange); background:rgba(255,107,43,0.15); color:var(--orange2); }
+
+/* ══ TABS ══ */
+.tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+.tab-btn {
+  padding:10px 22px; border-radius:99px; border:1.5px solid rgba(255,255,255,0.15);
+  background:rgba(255,255,255,0.05); color:#94A3B8; cursor:pointer; font-size:var(--fs-base);
+  font-family:'Noto Sans KR'; font-weight:600; transition:.2s;
+}
+.tab-btn.active { background:linear-gradient(135deg, var(--orange), #E84A00); border-color:transparent; color:#fff; box-shadow:0 4px 16px rgba(255,107,43,0.35); }
+
+/* ══ DIALOGUE ══ */
+.dlg { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:var(--r); padding:20px; margin-bottom:12px; }
+.msg { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+.msg.u { flex-direction:row-reverse; }
+.av { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.av-s { background:rgba(29,78,216,0.3); }
+.av-u { background:rgba(255,107,43,0.3); }
+.bbl { border-radius:14px; padding:13px 18px; font-size:var(--fs-base); line-height:1.65; max-width:76%; }
+.bbl-s { background:rgba(255,255,255,0.07); border-top-left-radius:4px; }
+.bbl-u { background:rgba(255,107,43,0.17); border:1px solid rgba(255,107,43,0.3); border-top-right-radius:4px; }
+
+/* ══ TIMER ══ */
+.timer-big { font-family:'Bebas Neue'; font-size:72px; text-align:center; letter-spacing:4px; color:var(--orange); text-shadow:0 0 28px rgba(255,107,43,0.5); transition:color .3s; }
+.timer-big.urgent { color:var(--red); text-shadow:0 0 28px rgba(220,38,38,0.6); animation:pulse .5s infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+
+/* ══ FORM ══ */
+.form-row { display:flex; align-items:center; gap:12px; padding:14px 18px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; margin-bottom:10px; }
+.form-lbl { color:#94A3B8; font-size:var(--fs-sm); min-width:160px; }
+
+/* ══ ACHIEVEMENT TOAST ══ */
+#ach {
+  position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(120px);
+  background:rgba(15,23,42,0.97); border:1.5px solid var(--orange); border-radius:20px;
+  padding:16px 28px; display:flex; align-items:center; gap:14px;
+  box-shadow:0 8px 32px rgba(255,107,43,0.28); z-index:300;
+  transition:transform .5s cubic-bezier(.34,1.56,.64,1); max-width:360px; width:90%;
+}
+#ach.show { transform:translateX(-50%) translateY(0); }
+#ach .ai { font-size:34px; }
+#ach .at { font-weight:900; font-size:16px; margin-bottom:2px; }
+#ach .as { font-size:13px; color:#64748B; }
+
+/* ══ SCORE POPUP ══ */
+.scp {
+  position:fixed; top:72px; right:22px;
+  background:linear-gradient(135deg, var(--orange), #E84A00); color:#fff;
+  font-family:'Bebas Neue'; font-size:26px; letter-spacing:2px; padding:10px 22px;
+  border-radius:99px; box-shadow:0 4px 18px rgba(255,107,43,0.45); z-index:200;
+  pointer-events:none; animation:scFloat 1.3s ease forwards;
+}
+@keyframes scFloat { 0%{opacity:1;transform:translateY(0) scale(1)} 50%{transform:translateY(-22px) scale(1.12)} 100%{opacity:0;transform:translateY(-44px) scale(.88)} }
+
+/* ══ STARS ══ */
+.stars { display:flex; justify-content:center; gap:14px; margin:24px 0; }
+.star { font-size:52px; filter:grayscale(1) opacity(.3); transition:.5s cubic-bezier(.34,1.56,.64,1); }
+.star.on { filter:none; animation:starPop .5s cubic-bezier(.34,1.56,.64,1) forwards; }
+@keyframes starPop { 0%{transform:scale(0) rotate(-30deg)} 60%{transform:scale(1.3) rotate(5deg)} 100%{transform:scale(1) rotate(0)} }
+
+/* ══ STAT GRID ══ */
+.stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0; }
+.stat-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:20px; text-align:center; }
+.stat-card .sv { font-family:'Bebas Neue'; font-size:48px; letter-spacing:2px; color:var(--orange); }
+.stat-card .sl { font-size:var(--fs-sm); color:#64748B; }
+
+/* ══ HINT BOX ══ */
+.hint-box { background:rgba(16,185,129,0.1); border:1.5px solid rgba(16,185,129,0.3); border-radius:var(--r); padding:18px 22px; margin-bottom:14px; }
+.hint-box .hl { font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--green2); margin-bottom:6px; font-weight:700; }
+.hint-box .ht { font-size:var(--fs-base); color:#A7F3D0; line-height:1.65; }
+
+/* ══ WARNING / NOTE BOX ══ */
+.warn-box { background:rgba(245,158,11,0.09); border:1.5px solid rgba(245,158,11,0.3); border-radius:var(--r); padding:16px 22px; margin:16px 0; }
+.warn-box .wl { font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--yellow2); font-weight:700; margin-bottom:6px; }
+.warn-box p { font-size:var(--fs-base); line-height:1.7; }
+.ok-ex { color:#6EE7B7; }
+.no-ex { color:#FCA5A5; }
+
+/* ══ DIVIDER ══ */
+.divider { height:1px; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent); margin:28px 0; }
+
+/* ══ PROGRESS STREAK ══ */
+.streak-row { display:flex; gap:6px; margin-bottom:22px; }
+.sd2 { width:14px; height:14px; border-radius:50%; background:rgba(255,255,255,0.1); transition:.3s; }
+.sd2.lit { background:var(--orange); box-shadow:0 0 10px rgba(255,107,43,0.6); }
+
+/* ══ NAV ROW ══ */
+.nav-row { display:flex; gap:12px; justify-content:flex-end; margin-top:28px; }
+
+/* ══ GRID UTILS ══ */
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+.flex { display:flex; gap:12px; flex-wrap:wrap; }
+.flex-c { align-items:center; }
+.tc { text-align:center; }
+.mt8 { margin-top:8px; } .mt16 { margin-top:16px; } .mt24 { margin-top:24px; }
+.mb8 { margin-bottom:8px; } .mb16 { margin-bottom:16px; } .mb24 { margin-bottom:24px; }
+.tblue { color:#93C5FD; } .torange { color:var(--orange2); } .tgreen { color:#6EE7B7; }
+.tgray { color:#94A3B8; } .tyellow { color:#FCD34D; } .tpurple { color:var(--purple2); }
+.bold { font-weight:700; } .mono { font-family:'JetBrains Mono'; }
+
+/* scene SVG wrapper */
+.scene { width:100%; max-width:500px; margin:0 auto 24px; display:block; border-radius:16px; }
+
+@media(max-width:620px) {
+  .g2,.g3,.stat-grid { grid-template-columns:1fr; }
+  .fc-grid { grid-template-columns:repeat(3,1fr); }
+  .cmp-table { font-size:13px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="tb-title">🇰🇷 7과</div>
+  <div class="prog-wrap"><div id="prog-bar"></div></div>
+  <div class="score-tag" id="sc-display">⚡ 0 pt</div>
+  <div class="steps-row" id="steps-row"></div>
+</div>
+
+<!-- ACHIEVEMENT -->
+<div id="ach">
+  <div class="ai" id="ai">🏆</div>
+  <div><div class="at" id="at">달성!</div><div class="as" id="as">잘했어요!</div></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S0 — HOOK
+══════════════════════════════════════════ -->
+<div class="screen active" id="s0">
+<div class="wrap">
+  <div class="tag tag-orange">🔥 7과 시작</div>
+
+  <svg class="scene" viewBox="0 0 500 240" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f2340"/><stop offset="100%" stop-color="#0a1628"/></linearGradient>
+      <linearGradient id="tvscr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a3a5c"/><stop offset="100%" stop-color="#0d2135"/></linearGradient>
+    </defs>
+    <rect width="500" height="240" fill="url(#bg0)" rx="16"/>
+    <rect x="0" y="200" width="500" height="40" fill="#070f1a" rx="0"/>
+    <!-- TV -->
+    <rect x="18" y="60" width="170" height="118" rx="6" fill="#111" stroke="#2a2a2a" stroke-width="2"/>
+    <rect x="25" y="67" width="156" height="100" rx="4" fill="url(#tvscr)"/>
+    <!-- static lines broken TV -->
+    <line x1="25" y1="82" x2="181" y2="82" stroke="#1d4a80" stroke-width="2.5"/>
+    <line x1="25" y1="98" x2="181" y2="98" stroke="#1d4a80" stroke-width="2"/>
+    <line x1="25" y1="114" x2="181" y2="114" stroke="#1d4a80" stroke-width="1.5"/>
+    <line x1="25" y1="130" x2="181" y2="130" stroke="#1d4a80" stroke-width="2"/>
+    <line x1="25" y1="146" x2="181" y2="146" stroke="#1d4a80" stroke-width="1"/>
+    <line x1="25" y1="160" x2="181" y2="160" stroke="#1d4a80" stroke-width="2"/>
+    <!-- crack -->
+    <polyline points="90,70 108,100 85,120 110,165" stroke="#FF4444" stroke-width="2" fill="none" opacity=".7"/>
+    <!-- TV stand -->
+    <rect x="95" y="178" width="22" height="14" fill="#1a1a1a"/>
+    <rect x="74" y="190" width="64" height="5" rx="2" fill="#1a1a1a"/>
+    <!-- BROKEN label -->
+    <rect x="38" y="80" width="62" height="20" rx="4" fill="rgba(220,38,38,0.85)"/>
+    <text x="69" y="93" text-anchor="middle" font-family="Noto Sans KR" font-size="10" fill="white" font-weight="700">고장!❌</text>
+    <!-- Person Yujin worried -->
+    <circle cx="295" cy="95" r="28" fill="#FDBCB4"/>
+    <ellipse cx="295" cy="76" rx="30" ry="18" fill="#5C2D10"/>
+    <rect x="273" y="122" width="44" height="58" rx="9" fill="#C0392B"/>
+    <line x1="273" y1="138" x2="280" y2="100" stroke="#FDBCB4" stroke-width="11" stroke-linecap="round"/>
+    <line x1="317" y1="138" x2="310" y2="100" stroke="#FDBCB4" stroke-width="11" stroke-linecap="round"/>
+    <line x1="284" y1="88" x2="291" y2="95" stroke="#333" stroke-width="2.5"/>
+    <line x1="291" y1="88" x2="284" y2="95" stroke="#333" stroke-width="2.5"/>
+    <line x1="299" y1="88" x2="306" y2="95" stroke="#333" stroke-width="2.5"/>
+    <line x1="306" y1="88" x2="299" y2="95" stroke="#333" stroke-width="2.5"/>
+    <path d="M284 108 Q295 114 304 108" stroke="#555" stroke-width="2" fill="none"/>
+    <!-- Sweat drop -->
+    <ellipse cx="320" cy="82" rx="5" ry="7" fill="#5BC8F5" opacity=".8"/>
+    <!-- Person Steve with remote -->
+    <circle cx="408" cy="100" r="26" fill="#FDBCB4"/>
+    <ellipse cx="408" cy="84" rx="27" ry="16" fill="#6B3A1F"/>
+    <rect x="388" y="125" width="40" height="50" rx="8" fill="#5B2D8B"/>
+    <rect x="426" y="140" width="20" height="34" rx="4" fill="#3a3a3a"/>
+    <circle cx="436" cy="150" r="4" fill="#FF6B2B"/>
+    <circle cx="436" cy="162" r="3" fill="#555"/>
+    <circle cx="436" cy="171" r="3" fill="#555"/>
+    <line x1="426" y1="143" x2="418" y2="132" stroke="#FDBCB4" stroke-width="9" stroke-linecap="round"/>
+    <ellipse cx="400" cy="97" rx="4" ry="4.5" fill="#333"/>
+    <ellipse cx="416" cy="97" rx="4" ry="4.5" fill="#333"/>
+    <ellipse cx="401" cy="96" rx="1.5" ry="2" fill="white"/>
+    <ellipse cx="417" cy="96" rx="1.5" ry="2" fill="white"/>
+    <path d="M402 109 Q408 114 415 109" stroke="#333" stroke-width="1.5" fill="none"/>
+    <!-- Speech bubble Steve -->
+    <rect x="228" y="34" width="152" height="44" rx="10" fill="rgba(255,107,43,.92)"/>
+    <polygon points="368,60 385,66 370,68" fill="rgba(255,107,43,.92)"/>
+    <text x="304" y="51" text-anchor="middle" font-family="Noto Sans KR" font-size="12.5" fill="white" font-weight="700">껐다가 다시</text>
+    <text x="304" y="67" text-anchor="middle" font-family="Noto Sans KR" font-size="12.5" fill="white" font-weight="700">켜 보세요! 🔧</text>
+    <!-- Broken phone on floor -->
+    <rect x="230" y="212" width="36" height="20" rx="3" fill="#2a2a2a" transform="rotate(-18,248,222)"/>
+    <polyline points="234,215 248,225 241,231" stroke="#FF4444" stroke-width="1.5" fill="none" transform="rotate(-18,248,222)" opacity=".8"/>
+  </svg>
+
+  <h1 style="margin-bottom:12px;">꺼졌다가<br><span style="color:var(--orange)">다시 켜 보세요</span></h1>
+  <p style="font-size:20px; color:#94A3B8; margin-bottom:6px;">Turn it off and then turn it back on</p>
+  <p style="font-size:17px; color:#64748B; margin-bottom:28px; font-style:italic;">Выключи и снова включи</p>
+
+  <div class="card mb24">
+    <div style="font-size:13px; letter-spacing:2px; text-transform:uppercase; color:#64748B; margin-bottom:14px; font-weight:700;">📚 Что будем изучать сегодня</div>
+    <div class="g2" style="font-size:var(--fs-base);">
+      <div style="display:flex;align-items:center;gap:10px;">🔤 Лексика: поломки и ремонт</div>
+      <div style="display:flex;align-items:center;gap:10px;">📐 V-았다가/었다가</div>
+      <div style="display:flex;align-items:center;gap:10px;">📐 A/V-(으)ㄴ데도</div>
+      <div style="display:flex;align-items:center;gap:10px;">📐 A/V-더니</div>
+      <div style="display:flex;align-items:center;gap:10px;">📐 V-도록 하다</div>
+      <div style="display:flex;align-items:center;gap:10px;">🗣️ Ролевая игра: сервисный центр</div>
+      <div style="display:flex;align-items:center;gap:10px;">📝 Чтение: инструкция стиральной машины</div>
+      <div style="display:flex;align-items:center;gap:10px;">🎮 Boss Level: заполни форму</div>
+    </div>
+  </div>
+
+  <p style="font-size:var(--fs-lg); font-weight:700; margin-bottom:16px;">😱 전자 제품이 고장 났어요! 어떻게 하겠어요?</p>
+  <p class="tgray mb16" style="font-size:var(--fs-sm);">Сломалась электроника! Что будете делать?</p>
+  <button class="btn btn-opt" onclick="hookAns(0)">🔧 수리 센터에 가요 — Пойду в сервисный центр</button>
+  <button class="btn btn-opt" onclick="hookAns(1)">🔄 껐다가 다시 켜요 — Выключу и снова включу</button>
+  <button class="btn btn-opt" onclick="hookAns(2)">🔍 인터넷에서 찾아봐요 — Поищу в интернете</button>
+  <button class="btn btn-opt" onclick="hookAns(3)">😭 그냥 포기해요 — Просто сдамся</button>
+  <div id="fb-hook" class="fb"></div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S1 — VOCAB FLASHCARDS
+══════════════════════════════════════════ -->
+<div class="screen" id="s1">
+<div class="wrap">
+  <div class="tag tag-orange">🔤 어휘 1 — Лексика: поломки</div>
+  <h2>어떤 문제가 있나요?</h2>
+  <p class="sub">Какие бывают проблемы? Нажмите на карточку, чтобы перевернуть.</p>
+
+  <div id="flip-status" class="mb16" style="color:#64748B; font-size:var(--fs-sm);">Открыто карточек: <span id="fcnt">0</span> / 8</div>
+
+  <div class="fc-grid" id="fc-grid"></div>
+
+  <div id="fc-done" style="display:none;" class="mb16">
+    <div class="fb fb-ok show">🎉 Отлично! Все 8 карточек изучены! Идём дальше!</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Mini quiz on vocab -->
+  <div class="tag tag-blue">📝 Мини-тест по лексике</div>
+  <h3 class="mb8">Выберите правильное значение</h3>
+  <div id="vocab-quiz"></div>
+  <button class="btn btn-s mt16 mb8" onclick="checkVQ()">✅ Проверить</button>
+  <div id="fb-vq" class="fb"></div>
+
+  <div class="nav-row">
+    <button class="btn btn-s" onclick="go(0)">← Назад</button>
+    <button class="btn btn-p" onclick="go(2)">Дальше →</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S2 — VOCAB: ПРИЧИНЫ ПОЛОМОК
+══════════════════════════════════════════ -->
+<div class="screen" id="s2">
+<div class="wrap">
+  <div class="tag tag-orange">🔤 어휘 2 — Причины поломок</div>
+  <h2>왜 고장 났을까요?</h2>
+  <p class="sub">Почему сломалось? Словарь причин поломок с переводом на русский.</p>
+
+  <!-- Vocab with Russian -->
+  <div class="g2 mb24">
+    <div class="card card-orange">
+      <div style="font-size:28px; margin-bottom:8px;">💧</div>
+      <div style="font-size:var(--fs-lg); font-weight:700; color:var(--orange2);">(물에) 빠뜨리다</div>
+      <div style="font-size:var(--fs-base); color:#94A3B8; margin-top:4px;">уронить (в воду)</div>
+      <div style="font-size:var(--fs-sm); color:#64748B; margin-top:2px;">to drop into water</div>
+    </div>
+    <div class="card card-orange">
+      <div style="font-size:28px; margin-bottom:8px;">💥</div>
+      <div style="font-size:var(--fs-lg); font-weight:700; color:var(--orange2);">(땅에) 떨어뜨리다</div>
+      <div style="font-size:var(--fs-base); color:#94A3B8; margin-top:4px;">уронить (на землю)</div>
+      <div style="font-size:var(--fs-sm); color:#64748B; margin-top:2px;">to drop to the ground</div>
+    </div>
+    <div class="card card-orange">
+      <div style="font-size:28px; margin-bottom:8px;">☕</div>
+      <div style="font-size:var(--fs-lg); font-weight:700; color:var(--orange2);">(음료수를) 쏟다</div>
+      <div style="font-size:var(--fs-base); color:#94A3B8; margin-top:4px;">пролить (напиток)</div>
+      <div style="font-size:var(--fs-sm); color:#64748B; margin-top:2px;">to spill a beverage</div>
+    </div>
+    <div class="card card-orange">
+      <div style="font-size:28px; margin-bottom:8px;">🌫️</div>
+      <div style="font-size:var(--fs-lg); font-weight:700; color:var(--orange2);">(먼지가) 끼다</div>
+      <div style="font-size:var(--fs-base); color:#94A3B8; margin-top:4px;">покрыться (пылью)</div>
+      <div style="font-size:var(--fs-sm); color:#64748B; margin-top:2px;">to be covered with dust</div>
+    </div>
+  </div>
+
+  <!-- Energy verbs -->
+  <div class="tag tag-green">🔌 Управление техникой</div>
+  <div class="g2 mb24">
+    <div class="card card-green">
+      <div style="font-size:var(--fs-lg); font-weight:700; color:#6EE7B7;">(전원을) 켜다 / 끄다</div>
+      <div style="font-size:var(--fs-base); color:#94A3B8;">включить / выключить (питание)</div>
+    </div>
+    <div class="card card-green">
+      <div style="font-size:var(--fs-lg); font-weight:700; color:#6EE7B7;">(수돗물을) 틀다 / 잠그다</div>
+      <div style="font-size:var(--fs-base); color:#94A3B8;">открыть / закрыть кран</div>
+    </div>
+    <div class="card card-green">
+      <div style="font-size:var(--fs-lg); font-weight:700; color:#6EE7B7;">(시동을) 걸다 / 끄다</div>
+      <div style="font-size:var(--fs-base); color:#94A3B8;">завести / заглушить двигатель</div>
+    </div>
+    <div class="card card-green">
+      <div style="font-size:var(--fs-lg); font-weight:700; color:#6EE7B7;">(플러그를) 꽂다 / 빼다</div>
+      <div style="font-size:var(--fs-base); color:#94A3B8;">вставить / вытащить штепсель</div>
+    </div>
+  </div>
+
+  <!-- Drag & Drop exercise -->
+  <div class="tag tag-blue">🎯 Задание: причина → прибор</div>
+  <p class="sub mb16">Перетащите причину к подходящему прибору!</p>
+  <div class="flex mb16" id="drag-sources">
+    <div class="drag-item" draggable="true" data-c="물에 빠뜨려서" id="dc0">💧 물에 빠뜨려서</div>
+    <div class="drag-item" draggable="true" data-c="커피를 쏟아서" id="dc1">☕ 커피를 쏟아서</div>
+    <div class="drag-item" draggable="true" data-c="땅에 떨어뜨려서" id="dc2">💥 땅에 떨어뜨려서</div>
+    <div class="drag-item" draggable="true" data-c="먼지가 껴서" id="dc3">🌫️ 먼지가 껴서</div>
+  </div>
+  <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px;" id="drop-targets">
+    <div class="drop-z" data-a="물에 빠뜨려서" ondragover="dov(event)" ondrop="drp(event)" ondragleave="dlv(event)"><span style="font-size:22px;">📱</span><strong>휴대폰</strong> — <span class="tgray">сюда</span></div>
+    <div class="drop-z" data-a="커피를 쏟아서" ondragover="dov(event)" ondrop="drp(event)" ondragleave="dlv(event)"><span style="font-size:22px;">💻</span><strong>노트북</strong> — <span class="tgray">сюда</span></div>
+    <div class="drop-z" data-a="땅에 떨어뜨려서" ondragover="dov(event)" ondrop="drp(event)" ondragleave="dlv(event)"><span style="font-size:22px;">📷</span><strong>카메라</strong> — <span class="tgray">сюда</span></div>
+    <div class="drop-z" data-a="먼지가 껴서" ondragover="dov(event)" ondrop="drp(event)" ondragleave="dlv(event)"><span style="font-size:22px;">🖨️</span><strong>프린터</strong> — <span class="tgray">сюда</span></div>
+  </div>
+  <div id="fb-drag" class="fb"></div>
+
+  <!-- Fill-in sentences -->
+  <div class="divider"></div>
+  <div class="tag tag-purple mt8">✍️ Заполните пропуски</div>
+  <p class="sub mb16">Впишите подходящее слово из списка: <span class="tpurple font-mono">빠뜨렸는데 / 쏟아서 / 떨어뜨려서 / 꺼도</span></p>
+  <div id="fill-vocab"></div>
+  <button class="btn btn-s mt16 mb8" onclick="checkFillVocab()">✅ Проверить</button>
+  <div id="fb-fv" class="fb"></div>
+
+  <div class="nav-row">
+    <button class="btn btn-s" onclick="go(1)">← Назад</button>
+    <button class="btn btn-p" onclick="go(3)">Дальше →</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S3 — GRAMMAR 1: V-았다가/었다가
+══════════════════════════════════════════ -->
+<div class="screen" id="s3">
+<div class="wrap">
+  <div class="tag tag-blue">📐 문법 1 — Грамматика</div>
+  <h2>V-았다가/었다가</h2>
+  <p style="font-size:18px; color:#94A3B8; margin-bottom:24px;">«Сделал одно, потом другое» — завершил действие и перешёл к следующему</p>
+
+  <!-- Main explanation -->
+  <div class="gram-box">
+    <div class="gram-title">V-았다가 / 었다가</div>
+    <div class="gram-rule">
+      Используется когда <strong>один и тот же субъект</strong> завершает одно действие и переходит к <strong>противоположному или связанному</strong> действию.<br>
+      Глаголы должны быть <strong>противоположными по смыслу</strong> или логически связанными.
+    </div>
+    <div style="background:rgba(255,255,255,0.04); border-radius:10px; padding:16px; margin-bottom:16px;">
+      <div style="font-size:13px; letter-spacing:2px; text-transform:uppercase; color:#64748B; font-weight:700; margin-bottom:12px;">Спряжение</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; text-align:center; font-size:var(--fs-base);">
+        <div class="card card-blue" style="padding:12px;"><div class="tgray" style="font-size:13px;">기본형</div><div class="tblue bold">가다 → <span class="torange">갔다가</span></div></div>
+        <div class="card card-blue" style="padding:12px;"><div class="tgray" style="font-size:13px;">하다</div><div class="tblue bold">하다 → <span class="torange">했다가</span></div></div>
+        <div class="card card-blue" style="padding:12px;"><div class="tgray" style="font-size:13px;">ㅡ탈락</div><div class="tblue bold">쓰다 → <span class="torange">썼다가</span></div></div>
+      </div>
+    </div>
+    <ul class="example-list">
+      <li><div class="ko">불을 <strong>껐다가</strong> 다시 켰어요.</div><div class="ru">Выключил свет и снова включил.</div></li>
+      <li><div class="ko">친구 집에 <strong>갔다가</strong> 친구가 없어서 다시 왔어요.</div><div class="ru">Пошёл к другу, но его не было дома, и вернулся.</div></li>
+      <li><div class="ko">편지를 <strong>썼다가</strong> 마음에 안 들어서 찢어 버렸어요.</div><div class="ru">Написал письмо, но оно мне не понравилось, и я его разорвал.</div></li>
+      <li><div class="ko">코트를 <strong>입었다가</strong> 너무 더워서 벗었어요.</div><div class="ru">Надел пальто, но было слишком жарко, и снял.</div></li>
+    </ul>
+  </div>
+
+  <!-- Rules WARNING -->
+  <div class="warn-box">
+    <div class="wl">⚠️ Важные правила</div>
+    <p><strong>1) Субъект должен быть одинаковым в обоих предложениях:</strong></p>
+    <p class="ok-ex mt8">✅ 나는 불을 껐다가 다시 켰어요. (Я выключил и я же включил)</p>
+    <p class="no-ex">❌ 나는 불을 껐다가 동생이 다시 켰어요. (Я выключил, а брат включил — разные субъекты!)</p>
+    <p class="mt16"><strong>2) Глаголы должны быть связаны по смыслу или противоположны:</strong></p>
+    <p class="ok-ex mt8">✅ 문을 열었다가 닫았다. (открыл → закрыл)</p>
+    <p class="ok-ex">✅ 신발을 신었다가 벗었다. (надел → снял)</p>
+    <p class="no-ex">❌ 신발을 신었다가 들어갔다. (надел → вошёл — не связаны нужным образом)</p>
+  </div>
+
+  <!-- COMPARISON TABLE: -았다가 vs -다가 -->
+  <div class="divider"></div>
+  <div class="tag tag-purple">🔍 Сравнение: -았다가/었다가 vs -다가</div>
+  <p class="sub mb16">Эти две формы часто путают! Вот ключевые отличия:</p>
+  <table class="cmp-table">
+    <tr>
+      <th class="th-orange">V-았다가/었다가</th>
+      <th class="th-blue">V-다가 (2급 7과)</th>
+    </tr>
+    <tr>
+      <td><strong style="color:var(--orange2);">Действие ЗАВЕРШЕНО</strong>, потом следует другое</td>
+      <td><strong style="color:#93C5FD;">Действие ПРЕРВАНО</strong>, не завершено — начато другое</td>
+    </tr>
+    <tr>
+      <td class="good">✅ 시장에 <strong>갔다가</strong> 학교로 갔다.<br><span class="tgray" style="font-size:13px;">Пришёл на рынок (добрался), потом пошёл в школу</span></td>
+      <td class="good">✅ 시장에 <strong>가다가</strong> 학교로 갔다.<br><span class="tgray" style="font-size:13px;">Шёл на рынок (по дороге) и свернул в школу</span></td>
+    </tr>
+    <tr>
+      <td><span class="tgray" style="font-size:13px;">Второй глагол обычно противоположный или обратный</span></td>
+      <td><span class="tgray" style="font-size:13px;">Второй глагол — любое новое действие</span></td>
+    </tr>
+    <tr>
+      <td class="bad">❌ 밥을 먹었다가 전화를 받았어요.<br><span class="tgray" style="font-size:13px;">Не связаны нужным образом</span></td>
+      <td class="good">✅ 밥을 먹다가 전화를 받았어요.<br><span class="tgray" style="font-size:13px;">Ел и вдруг позвонили — ОК</span></td>
+    </tr>
+  </table>
+
+  <div class="divider"></div>
+
+  <!-- Exercise 1: Conjugation table -->
+  <div class="tag tag-green">✍️ Упражнение 1: Спряжение</div>
+  <p class="sub mb16">Напишите форму -았다가/었다가 для каждого глагола:</p>
+  <div id="conj-ex"></div>
+  <button class="btn btn-s mt16 mb8" onclick="checkConj()">✅ Проверить</button>
+  <div id="fb-conj" class="fb"></div>
+
+  <div class="divider"></div>
+
+  <!-- Exercise 2: Error detection -->
+  <div class="tag tag-red">🔍 Упражнение 2: Найди ошибку</div>
+  <p class="sub mb16">Правильное ли предложение? Отметьте ✅ или ❌ и объясните почему:</p>
+  <div id="err-det"></div>
+  <button class="btn btn-s mt16 mb8" onclick="checkErrDet()">✅ Проверить</button>
+  <div id="fb-err" class="fb"></div>
+
+  <div class="divider"></div>
+
+  <!-- Exercise 3: Complete dialogues -->
+  <div class="tag tag-orange">💬 Упражнение 3: Дополни диалог</div>
+  <p class="sub mb16">Используйте -았다가/었다가 чтобы дать совет:</p>
+  <div id="dlg-ex3"></div>
+  <button class="btn btn-s mt16 mb8" onclick="checkDlgEx3()">✅ Проверить</button>
+  <div id="fb-dlg3" class="fb"></div>
+
+  <div class="nav-row">
+    <button class="btn btn-s" onclick="go(2)">← Назад</button>
+    <button class="btn btn-p" onclick="go(4)">Дальше →</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S4 — GRAMMAR 2: -는데도
+══════════════════════════════════════════ -->
+<div class="screen" id="s4">
+<div class="wrap">
+  <div class="tag tag-blue">📐 문법 2 — Грамматика</div>
+  <h2>A-(으)ㄴ데도, V-는데도, N인데도</h2>
+  <p style="font-size:18px; color:#94A3B8; margin-bottom:24px;">«Вопреки ожиданиям» — несмотря на это, всё равно...</p>
+
+  <div class="gram-box">
+    <div class="gram-title">A-(으)ㄴ데도 / V-는데도 / N인데도</div>
+    <div class="gram-rule">
+      Используется когда результат во второй части <strong>противоречит ожиданиям</strong> первой части.<br>
+      Русский аналог: <strong>«несмотря на то, что...», «хотя... всё равно...»</strong>
+    </div>
+    <div style="background:rgba(255,255,255,0.04); border-radius:10px; padding:16px; margin-bottom:16px; font-size:var(--fs-sm);">
+      <div style="font-size:13px; letter-spacing:2px; text-transform:uppercase; color:#64748B; font-weight:700; margin-bottom:12px;">Спряжение</div>
+      <table class="cmp-table" style="font-size:var(--fs-sm);">
+        <tr><th></th><th class="th-blue">받침 없음 (нет финального согласного)</th><th class="th-blue">받침 있음 (есть финальный согласный)</th></tr>
+        <tr><td>형용사</td><td>비싸다 → <strong class="torange">비싼데도</strong></td><td>작다 → <strong class="torange">작은데도</strong></td></tr>
+        <tr><td>동사</td><td>오다 → <strong class="torange">오는데도</strong></td><td>먹다 → <strong class="torange">먹는데도</strong></td></tr>
+        <tr><td>명사</td><td colspan="2">휴가 → <strong class="torange">휴가인데도</strong> / 여름 → <strong class="torange">여름인데도</strong></td></tr>
+      </table>
+    </div>
+    <ul class="example-list">
+      <li><div class="ko">껐다가 다시 <strong>켰는데도</strong> 계속 그래요.</div><div class="ru">Несмотря на то, что выключила и снова включила, всё равно так же.</div></li>
+      <li><div class="ko">새로 나온 휴대폰이 <strong>비싼데도</strong> 아주 잘 팔려요.</div><div class="ru">Несмотря на то, что новый телефон дорогой, он хорошо продаётся.</div></li>
+      <li><div class="ko">아껴 <strong>쓰는데도</strong> 항상 생활비가 모자라요.</div><div class="ru">Несмотря на то, что экономлю, денег на жизнь всегда не хватает.</div></li>
+      <li><div class="ko">분명히 배운 단어<strong>인데도</strong> 말하려고 하면 생각이 안 나요.</div><div class="ru">Несмотря на то, что это слово я точно учил, когда хочу сказать — не вспоминается.</div></li>
+    </ul>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Exercise: Multiple choice -->
+  <div class="tag tag-green">🎯 Упражнение 1: Выберите форму</div>
+  <p class="sub mb16">Выберите правильную форму -는데도/-ㄴ데도/인데도:</p>
+  <div id="ndedo-mc"></div>
+  <button class="btn btn-s mt16 mb8" onclick="checkNdedoMC()">✅ Проверить</button>
+  <div id="fb-ndedo" class="fb"></div>
+
+  <div class="divider"></div>
+
+  <!-- Exercise 2: Fill in -->
+  <div class="tag tag-orange">✍️ Упражнение 2: Заполни пропуск</div>
+  <p class="sub mb16">Соедините два предложения с помощью -는데도:</p>
+  <div id="ndedo-fill"></div>
+  <button class="btn btn-s mt16 mb8" onclick="checkNdedoFill()">✅ Проверить</button>
+  <div id="fb-ndedo2" class="fb"></div>
+
+  <div class="nav-row">
+    <button class="btn btn-s" onclick="go(3)">← Назад</button>
+    <button class="btn btn-p" onclick="go(5)">Дальше →</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S5 — GRAMMAR 3: -더니 + -도록 하다
+══════════════════════════════════════════ -->
+<div class="screen" id="s5">
+<div class="wrap">
+  <div class="tag tag-blue">📐 문법 3+4 — Грамматика</div>
+  <h2>A/V-더니 &amp; V-도록 하다</h2>
+
+  <div class="tabs" id="g2-tabs">
+    <button class="tab-btn active" id="gtab0" onclick="showGtab(0)">A/V-더니</button>
+    <button class="tab-btn" id="gtab1" onclick="showGtab(1)">V-도록 하다</button>
+  </div>
+
+  <!-- Panel: 더니 -->
+  <div id="gp0">
+    <div class="gram-box">
+      <div class="gram-title">A/V-더니</div>
+      <div class="gram-rule">
+        Используется для описания <strong>изменения, которое произошло со временем</strong>: наблюдал что-то в прошлом — и вот результат изменился.<br>
+        Русский аналог: <strong>«раньше было так, а теперь...»</strong> / «в итоге...»
+      </div>
+      <div style="background:rgba(255,255,255,0.04); border-radius:10px; padding:16px; margin-bottom:16px; font-size:var(--fs-sm);">
+        <table class="cmp-table" style="font-size:var(--fs-sm);">
+          <tr><th></th><th class="th-blue">받침 없음</th><th class="th-blue">받침 있음</th></tr>
+          <tr><td>형용사</td><td>예쁘다 → <strong class="torange">예쁘더니</strong></td><td>귀엽다 → <strong class="torange">귀엽더니</strong></td></tr>
+          <tr><td>동사</td><td>가다 → <strong class="torange">가더니</strong></td><td>먹다 → <strong class="torange">먹더니</strong></td></tr>
+        </table>
+      </div>
+      <ul class="example-list">
+        <li><div class="ko">어제까지 잘 되<strong>더니</strong> 오늘 아침부터 안돼요.</div><div class="ru">Вчера всё работало нормально, а сегодня утром перестало.</div></li>
+        <li><div class="ko">날씨가 흐리<strong>더니</strong> 비가 오기 시작하네요.</div><div class="ru">Небо было пасмурным — и вот начался дождь.</div></li>
+        <li><div class="ko">동생이 열심히 공부하<strong>더니</strong> 서울대학교에 합격했어요.</div><div class="ru">Младший брат/сестра усердно учился(лась) — и поступил(а) в Сеульский университет.</div></li>
+        <li><div class="ko">아이가 아이스크림을 많이 먹<strong>더니</strong> 배탈이 난 것 같아요.</div><div class="ru">Ребёнок съел много мороженого — и, похоже, теперь расстройство желудка.</div></li>
+      </ul>
+    </div>
+
+    <!-- Comparison: -더니 vs -는데도 -->
+    <div class="warn-box">
+      <div class="wl">🔍 Сравнение: -더니 vs -는데도</div>
+      <table class="cmp-table mt8" style="font-size:var(--fs-sm);">
+        <tr><th class="th-orange">A/V-더니</th><th class="th-blue">V-는데도</th></tr>
+        <tr><td>Наблюдал в прошлом → <br>изменение/результат</td><td>Несмотря на что-то → <br>неожиданный результат</td></tr>
+        <tr><td class="tgray">날씨가 흐리<strong>더니</strong> 비가 왔어요.<br><span style="font-size:12px;">Было облачно → пошёл дождь</span></td><td class="tgray">날씨가 흐린<strong>데도</strong> 사람들이 나왔어요.<br><span style="font-size:12px;">Несмотря на облака, люди вышли</span></td></tr>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+    <div class="tag tag-green">✍️ Упражнение: -더니</div>
+    <div id="doni-ex"></div>
+    <button class="btn btn-s mt16 mb8" onclick="checkDoni()">✅ Проверить</button>
+    <div id="fb-doni" class="fb"></div>
+  </div>
+
+  <!-- Panel: 도록 하다 -->
+  <div id="gp1" style="display:none;">
+    <div class="gram-box">
+      <div class="gram-title">V-도록 하다</div>
+      <div class="gram-rule">
+        Усиленная форма команды или намерения. Используется в <strong>официальных, формальных ситуациях</strong>.<br>
+        В сочетании с -(으)세요 или -겠습니다.<br>
+        Русский аналог: <strong>«пожалуйста, обязательно...»</strong> / «постараюсь...»
+      </div>
+      <ul class="example-list">
+        <li><div class="ko">지금부터 졸업식을 시작하<strong>도록 하겠습니다</strong>.</div><div class="ru">С этого момента начнём церемонию выпуска. (официальное объявление)</div></li>
+        <li><div class="ko">사정이 있을 때는 미리 전화로 연락하<strong>도록 하세요</strong>.</div><div class="ru">Если что-то случится, пожалуйста, заранее позвоните.</div></li>
+        <li><div class="ko">바로 접수해 드리<strong>도록 하겠습니다</strong>.</div><div class="ru">Незамедлительно оформим вам заявку.</div></li>
+        <li><div class="ko">하루에 세 번 약 먹는 것을 잊지 않<strong>도록 하세요</strong>.</div><div class="ru">Пожалуйста, не забывайте принимать лекарство три раза в день.</div></li>
+      </ul>
+    </div>
+    <div class="warn-box">
+      <div class="wl">💡 Подсказка</div>
+      <p>Если убрать -도록, смысл практически не меняется — -도록 добавляет <strong>официальность и акцент</strong>:</p>
+      <p class="tgreen mt8">다음 주까지 보고서를 <strong>제출하도록 하세요</strong>.</p>
+      <p class="tgray" style="font-size:var(--fs-sm);">= 다음 주까지 보고서를 <strong>제출하세요</strong>. (чуть менее формально)</p>
+    </div>
+    <div class="divider"></div>
+    <div class="tag tag-green">✍️ Упражнение: -도록 하다</div>
+    <div id="doroku-ex"></div>
+    <button class="btn btn-s mt16 mb8" onclick="checkDoroku()">✅ Проверить</button>
+    <div id="fb-doroku" class="fb"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Comprehensive grammar quiz -->
+  <div class="tag tag-purple">🎯 Итоговый тест по грамматике</div>
+  <p class="sub mb16">Выберите правильную грамматику для каждого предложения:</p>
+  <div id="gram-final"></div>
+  <button class="btn btn-s mt16 mb8" onclick="checkGramFinal()">✅ Проверить всё</button>
+  <div id="fb-gf" class="fb"></div>
+
+  <div class="nav-row">
+    <button class="btn btn-s" onclick="go(4)">← Назад</button>
+    <button class="btn btn-p" onclick="go(6)">Дальше →</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S6 — SPEAKING + DIALOGUE
+══════════════════════════════════════════ -->
+<div class="screen" id="s6">
+<div class="wrap">
+  <div class="tag tag-green">🗣️ 말하기 — Ролевая игра</div>
+  <h2>수리 센터에서 대화하기</h2>
+  <p class="sub">Разговор в сервисном центре. Читайте роль 유진, используйте изученные грамматики!</p>
+
+  <svg width="100%" viewBox="0 0 480 170" style="border-radius:14px;margin-bottom:20px;" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="bg6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#152238"/><stop offset="100%" stop-color="#0a1628"/></linearGradient></defs>
+    <rect width="480" height="170" fill="url(#bg6)" rx="14"/>
+    <!-- Desk -->
+    <rect x="140" y="100" width="200" height="38" rx="4" fill="#1e3a5f"/>
+    <rect x="140" y="96" width="200" height="10" rx="3" fill="#2d4a7a"/>
+    <!-- Sign -->
+    <rect x="188" y="68" width="104" height="26" rx="5" fill="#FF6B2B"/>
+    <text x="240" y="78" text-anchor="middle" font-family="Noto Sans KR" font-size="8" fill="white" font-weight="700">휴대폰 수리</text>
+    <text x="240" y="89" text-anchor="middle" font-family="Noto Sans KR" font-size="8" fill="white" font-weight="700">접수</text>
+    <!-- Staff -->
+    <circle cx="240" cy="54" r="20" fill="#FDBCB4"/>
+    <ellipse cx="240" cy="40" rx="21" ry="13" fill="#2c3e50"/>
+    <rect x="222" y="74" width="36" height="24" rx="5" fill="#1a73c8"/>
+    <ellipse cx="234" cy="51" rx="3" ry="3.5" fill="#333"/>
+    <ellipse cx="246" cy="51" rx="3" ry="3.5" fill="#333"/>
+    <path d="M235 61 Q240 65 246 61" stroke="#555" stroke-width="1.5" fill="none"/>
+    <!-- Customer Yujin -->
+    <circle cx="90" cy="62" r="20" fill="#FDBCB4"/>
+    <ellipse cx="90" cy="48" rx="21" ry="13" fill="#6B3A1F"/>
+    <rect x="72" y="82" width="36" height="22" rx="5" fill="#c0392b"/>
+    <rect x="104" y="78" width="14" height="20" rx="3" fill="#333"/>
+    <ellipse cx="83" cy="60" rx="3" ry="3.5" fill="#333"/>
+    <ellipse cx="97" cy="60" rx="3" ry="3.5" fill="#333"/>
+    <path d="M84 70 Q90 75 97 70" stroke="#555" stroke-width="1.5" fill="none"/>
+    <!-- Bubble -->
+    <rect x="10" y="30" width="116" height="26" rx="7" fill="rgba(255,107,43,0.88)"/>
+    <polygon points="65,56 78,60 66,58" fill="rgba(255,107,43,0.88)"/>
+    <text x="68" y="42" text-anchor="middle" font-family="Noto Sans KR" font-size="8" fill="white" font-weight="700">휴대폰이 고장</text>
+    <text x="68" y="52" text-anchor="middle" font-family="Noto Sans KR" font-size="8" fill="white" font-weight="700">난 것 같아요.</text>
+    <!-- tools -->
+    <text x="400" y="70" font-size="26" opacity=".3">🔧</text>
+    <text x="430" y="110" font-size="20" opacity=".2">⚙️</text>
+  </svg>
+
+  <!-- FULL DIALOGUE -->
+  <div class="dlg" id="spk-dlg"></div>
+
+  <div id="hint-box-spk" style="display:none;" class="hint-box mb16">
+    <div class="hl">💡 Подсказка (-5 очков)</div>
+    <div class="ht" id="hint-content-spk"></div>
+  </div>
+
+  <div class="flex flex-c mt16" style="gap:12px; flex-wrap:wrap;">
+    <button class="btn btn-s" onclick="showHintSpk()" id="hint-btn-spk">💡 Подсказка (-5 pt)</button>
+    <button class="btn btn-p" onclick="nextSpkStep()" id="spk-next-btn">Следующая реплика →</button>
+  </div>
+
+  <div class="card card-blue mt24">
+    <div style="font-size:13px; letter-spacing:2px; text-transform:uppercase; color:#93C5FD; font-weight:700; margin-bottom:10px;">📝 Заметки для преподавателя</div>
+    <div style="font-size:var(--fs-base); color:#CBD5E1; line-height:1.8;">
+      ✦ Обратите внимание на использование <strong style="color:white;">-더니</strong> (유진: «어제까지 잘 됐는데요...»)<br>
+      ✦ Проверьте использование <strong style="color:white;">-는데도</strong> (если ученик это добавляет)<br>
+      ✦ Проверьте <strong style="color:white;">-도록 하겠습니다</strong> у 직원 — понимание официального стиля<br>
+      ✦ Произношение: 끊기다 [끈키다], 꺼지다, 떨어뜨리다
+    </div>
+  </div>
+
+  <!-- Practice B: Role flip -->
+  <div class="divider"></div>
+  <div class="tag tag-orange">🔄 Поменяйтесь ролями!</div>
+  <p class="sub mb16">Теперь ученик — 직원 (сотрудник). Прочитайте сценарий и ответьте от лица сотрудника:</p>
+  <div class="card card-orange">
+    <div style="font-size:var(--fs-base); line-height:1.8;">
+      <strong>Сценарий:</strong> Клиент говорит:<br>
+      <em>«노트북에 커피를 쏟았는데요. 화면이 흐려지더니 완전히 꺼져 버렸어요. 어제부터 그래요.»</em>
+    </div>
+    <div style="font-size:var(--fs-sm); color:#94A3B8; margin-top:8px;">Ноутбук залил кофе. Экран стал мутным, потом совсем погас. Это с вчерашнего дня.</div>
+    <div style="margin-top:14px; font-size:var(--fs-sm); color:#FCD34D;">
+      💡 Задача: задайте уточняющие вопросы, используя -도록 하겠습니다 в ответе.
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-s" onclick="go(5)">← Назад</button>
+    <button class="btn btn-p" onclick="go(7)">Дальше →</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S7 — READING: 세탁기 설명서
+══════════════════════════════════════════ -->
+<div class="screen" id="s7">
+<div class="wrap">
+  <div class="tag tag-purple">📖 읽고 쓰기 — Чтение</div>
+  <h2>세탁기 사용 설명서</h2>
+  <p class="sub">Инструкция по стиральной машине — «고장이 아닙니다!» (Это не поломка!)</p>
+
+  <!-- Reading text -->
+  <div class="card card-purple mb24" style="border-radius:16px;">
+    <div style="text-align:center; font-family:'Bebas Neue'; font-size:28px; color:#A78BFA; letter-spacing:3px; margin-bottom:20px;">고장이 아닙니다!</div>
+    <p style="font-size:var(--fs-sm); color:#94A3B8; margin-bottom:16px;">* 세탁기에 문제가 있습니까? 수리 센터에 연락하시기 전에 아래를 확인해 주세요.</p>
+    <table class="cmp-table" style="font-size:var(--fs-sm);">
+      <tr>
+        <th style="width:30px;">#</th>
+        <th style="background:rgba(124,58,237,0.2); color:#A78BFA;">문제 (Проблема)</th>
+        <th style="background:rgba(124,58,237,0.2); color:#A78BFA;">확인 사항 (Проверьте)</th>
+      </tr>
+      <tr><td>1</td><td>시작 버튼을 눌렀는데 세탁이 되지 않습니다.</td><td>문이 열려 있지 않습니까?</td></tr>
+      <tr><td>2</td><td>세탁기 문이 안 열립니다.</td><td>세탁기에 물이 너무 많지 않습니까?</td></tr>
+      <tr><td>3</td><td>거품이 너무 많이 생깁니다.</td><td>세제를 너무 많이 넣지 않았습니까?</td></tr>
+      <tr><td>4</td><td>물이 안 나옵니다.</td><td>수도꼭지가 잠겨 있지 않습니까?</td></tr>
+      <tr><td>5</td><td>탈수할 때 세탁기가 심하게 흔들립니다.</td><td>빨래가 서로 엉켜 있지 않습니까?</td></tr>
+      <tr><td>6</td><td>세탁기에서 계속 이상한 소리가 들립니다.</td><td>세탁기 속에 핀이나 동전이 걸려 있지 않습니까?</td></tr>
+    </table>
+  </div>
+
+  <!-- What to do answers -->
+  <div class="tag tag-green">🔧 해야 할 일 (Что нужно сделать)</div>
+  <div class="g2 mb24">
+    <div class="card card-green" style="padding:16px;"><span class="bold tgreen">①</span> 문을 닫아 주세요. <span class="tgray" style="font-size:13px;">— Закройте дверцу.</span></div>
+    <div class="card card-green" style="padding:16px;"><span class="bold tgreen">②</span> 수도꼭지를 틀어 주세요. <span class="tgray" style="font-size:13px;">— Откройте кран.</span></div>
+    <div class="card card-green" style="padding:16px;"><span class="bold tgreen">③</span> 물을 빼고 문을 여세요. <span class="tgray" style="font-size:13px;">— Слейте воду и откройте.</span></div>
+    <div class="card card-green" style="padding:16px;"><span class="bold tgreen">④</span> 세제를 많이 넣지 마세요. <span class="tgray" style="font-size:13px;">— Не кладите много порошка.</span></div>
+    <div class="card card-green" style="padding:16px;"><span class="bold tgreen">⑤</span> 걸려 있는 물건을 꺼내고 청소해 주세요. <span class="tgray" style="font-size:13px;">— Достаньте застрявшие предметы.</span></div>
+    <div class="card card-green" style="padding:16px;"><span class="bold tgreen">⑥</span> 빨래를 잘 편 다음 탈수하세요. <span class="tgray" style="font-size:13px;">— Расправьте бельё, потом отжимайте.</span></div>
+  </div>
+
+  <!-- Comprehension quiz -->
+  <div class="tag tag-blue">❓ Понимание текста</div>
+  <p class="sub mb16">Соедините проблему с решением:</p>
+  <div id="reading-quiz"></div>
+  <button class="btn btn-s mt16 mb8" onclick="checkReadingQ()">✅ Проверить</button>
+  <div id="fb-rq" class="fb"></div>
+
+  <div class="nav-row">
+    <button class="btn btn-s" onclick="go(6)">← Назад</button>
+    <button class="btn btn-p" onclick="go(8)">Дальше →</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S8 — BOSS LEVEL
+══════════════════════════════════════════ -->
+<div class="screen" id="s8">
+<div class="wrap">
+  <div class="tag tag-red">🎮 Boss Level — 수리 신청서</div>
+  <h2 style="color:var(--orange);">60초 안에 완성하세요!</h2>
+  <p class="sub">По сценарию заполните форму заявки на ремонт. За скорость — бонусные очки!</p>
+
+  <div class="timer-big" id="timer-disp">60</div>
+
+  <div class="card card-orange mb16">
+    <div style="font-size:13px; letter-spacing:2px; color:var(--orange); font-weight:700; margin-bottom:8px;">📋 СЦЕНАРИЙ</div>
+    <div id="scenario-txt" style="font-size:var(--fs-lg); line-height:1.7;"></div>
+    <div id="scenario-ru" style="font-size:var(--fs-sm); color:#94A3B8; margin-top:6px;"></div>
+  </div>
+
+  <div class="card mb16">
+    <div class="tc" style="font-family:'Bebas Neue'; font-size:26px; letter-spacing:3px; color:var(--orange2); margin-bottom:20px;">수리 신청서</div>
+    <div class="form-row"><div class="form-lbl">제품명 (Прибор)</div><select class="inp" id="f-prod"><option value="">선택...</option><option>휴대폰</option><option>노트북</option><option>카메라</option><option>에어컨</option><option>냉장고</option><option>세탁기</option><option>텔레비전</option></select></div>
+    <div class="form-row"><div class="form-lbl">문제점 (Проблема)</div><input class="inp" id="f-issue" type="text" placeholder="예: 전화가 끊겨요" style="flex:1;"/></div>
+    <div class="form-row"><div class="form-lbl">언제부터 (С когда)</div><select class="inp" id="f-when"><option value="">선택...</option><option>오늘 아침</option><option>어제</option><option>그저께</option><option>며칠 전</option><option>일주일 전</option></select></div>
+    <div style="font-size:var(--fs-sm); color:#64748B; margin:14px 0 10px; font-weight:700; letter-spacing:1px; text-transform:uppercase;">확인 사항 (Проверочные вопросы)</div>
+    <div class="form-row"><div class="form-lbl">물에 빠뜨렸습니까?</div><div class="tog"><input type="radio" name="bq1" id="bq1y" value="네"><label for="bq1y">네</label><input type="radio" name="bq1" id="bq1n" value="아니요"><label for="bq1n">아니요</label></div></div>
+    <div class="form-row"><div class="form-lbl">떨어뜨린 적이 있습니까?</div><div class="tog"><input type="radio" name="bq2" id="bq2y" value="네"><label for="bq2y">네</label><input type="radio" name="bq2" id="bq2n" value="아니요"><label for="bq2n">아니요</label></div></div>
+    <div class="form-row"><div class="form-lbl">음료수를 쏟았습니까?</div><div class="tog"><input type="radio" name="bq3" id="bq3y" value="네"><label for="bq3y">네</label><input type="radio" name="bq3" id="bq3n" value="아니요"><label for="bq3n">아니요</label></div></div>
+    <div class="form-row"><div class="form-lbl">먼지가 끼어 있습니까?</div><div class="tog"><input type="radio" name="bq4" id="bq4y" value="네"><label for="bq4y">네</label><input type="radio" name="bq4" id="bq4n" value="아니요"><label for="bq4n">아니요</label></div></div>
+  </div>
+
+  <div class="flex" style="gap:12px;">
+    <button class="btn btn-p" style="flex:1;" onclick="submitBoss()">📩 제출하기</button>
+    <button class="btn btn-s" onclick="newBossScenario()">🔄 다른 시나리오</button>
+  </div>
+  <div id="fb-boss" class="fb mt16"></div>
+
+  <div class="nav-row">
+    <button class="btn btn-s" onclick="go(7)">← Назад</button>
+    <button class="btn btn-p" onclick="go(9)">Результаты 🏆</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S9 — RESULTS
+══════════════════════════════════════════ -->
+<div class="screen" id="s9">
+<div class="wrap tc">
+  <div class="tag tag-orange" style="display:inline-flex; margin:0 auto 24px;">🏆 수업 완료!</div>
+  <h1 class="mb8">잘했어요!</h1>
+  <p style="color:#64748B; margin-bottom:8px;">Урок завершён! Посмотрите свои результаты.</p>
+  <div class="stars" id="stars-disp">
+    <div class="star" id="star1">⭐</div><div class="star" id="star2">⭐</div><div class="star" id="star3">⭐</div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="sv" id="res-score">0</div><div class="sl">Общий счёт</div></div>
+    <div class="stat-card"><div class="sv" id="res-acc">—</div><div class="sl">Точность</div></div>
+    <div class="stat-card"><div class="sv" id="res-str">0</div><div class="sl">Макс. серия</div></div>
+    <div class="stat-card"><div class="sv" id="res-time">—</div><div class="sl">Время урока</div></div>
+  </div>
+
+  <div class="card mt8" style="text-align:left;">
+    <div style="font-size:13px; letter-spacing:2px; text-transform:uppercase; color:#64748B; margin-bottom:14px; font-weight:700;">✅ Сегодня вы изучили:</div>
+    <div class="g2" style="font-size:var(--fs-base);">
+      <div>✅ 어휘: 고장과 수리 (12 слов)</div>
+      <div>✅ 어휘: 원인과 동작 (8 слов)</div>
+      <div>✅ V-았다가/었다가</div>
+      <div>✅ A/V-(으)ㄴ데도</div>
+      <div>✅ A/V-더니</div>
+      <div>✅ V-도록 하다</div>
+      <div>✅ 수리 센터 대화</div>
+      <div>✅ 세탁기 설명서 읽기</div>
+    </div>
+  </div>
+
+  <div class="card card-blue mt8" style="text-align:left;">
+    <div style="font-size:13px; letter-spacing:2px; text-transform:uppercase; color:#93C5FD; font-weight:700; margin-bottom:10px;">📝 Место для фидбека преподавателя</div>
+    <textarea placeholder="Запишите комментарии по уроку здесь..." style="width:100%; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:10px; color:#fff; font-family:'Noto Sans KR'; font-size:var(--fs-base); padding:14px; resize:vertical; min-height:90px; outline:none; line-height:1.7;"></textarea>
+  </div>
+
+  <div class="flex mt24" style="justify-content:center; gap:14px; flex-wrap:wrap;">
+    <button class="btn btn-s" onclick="restartAll()">🔄 Начать заново</button>
+    <button class="btn btn-p" onclick="alert('Следующий урок скоро! 다음 수업이 곧 나올 예정이에요 🚀')">다음 수업 →</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+  JAVASCRIPT
+═══════════════════════════════════════════════ -->
+<script>
+/* ── STATE ── */
+let sc=0, streak=0, maxStreak=0, corr=0, tot=0, flipsDone=0;
+let spkStep=0, bossTimerID=null, bossTime=60;
+let startTime=Date.now(), dragging=null, bossScen=0;
+const SCREENS=10;
+
+/* ── FLASHCARD DATA ── */
+const fcData=[
+  {e:'❄️🥬', ko:'냉장고', ru:'Холодильник (морозилка)', en:'refrigerator', prob:'채소가 얼다'},
+  {e:'🌡️💨', ko:'에어컨', ru:'Кондиционер', en:'air conditioner', prob:'온도 조절이 안 되다'},
+  {e:'🖨️📄', ko:'프린터', ru:'Принтер', en:'printer', prob:'종이가 걸리다'},
+  {e:'📞✂️', ko:'전화기', ru:'Телефон', en:'phone', prob:'전화가 끊기다'},
+  {e:'🖥️', ko:'모니터', ru:'Монитор', en:'monitor', prob:'화면이 안 나오다'},
+  {e:'🫧👕', ko:'세탁기', ru:'Стиральная машина', en:'washing machine', prob:'탈수가 안 되다'},
+  {e:'🌡️🔥', ko:'난방기', ru:'Обогреватель', en:'heater', prob:'온도 조절이 안 되다'},
+  {e:'📱💔', ko:'스마트폰', ru:'Смартфон', en:'smartphone', prob:'액정이 나가다'},
+];
+
+/* ── VOCAB QUIZ ── */
+const vqData=[
+  {q:'채소가 얼다', opts:['Телефон отключился','Овощи замёрзли','Экран не работает','Бумага застряла'], ans:1},
+  {q:'전화가 끊기다', opts:['Вода не выходит','Звук странный','Звонок обрывается','Экран погас'], ans:2},
+  {q:'화면이 안 나오다', opts:['Экран не показывает','Температура не регулируется','Бумага застряла','Отжим не работает'], ans:0},
+  {q:'종이가 걸리다', opts:['Овощи замёрзли','Жидкость вытекла','Бумага застряла','Звонок оборвался'], ans:2},
+];
+let vqSel={};
+
+/* ── FILL VOCAB ── */
+const fvData=[
+  {sent:'휴대폰을 물에 ___ 소리도 잘 안 들려요.', ans:'빠뜨렸는데', ru:'Уронил телефон в воду, звук тоже плохо слышен.'},
+  {sent:'노트북에 커피를 ___ 고장 났어요.', ans:'쏟아서', ru:'Пролил кофе на ноутбук — сломался.'},
+  {sent:'카메라를 땅에 ___ 액정이 깨졌어요.', ans:'떨어뜨려서', ru:'Уронил камеру на землю — экран треснул.'},
+  {sent:'전원을 ___ 보세요. 가끔 괜찮아질 때가 있어요.', ans:'꺼도', ru:'Попробуйте выключить. Иногда помогает.'},
+];
+
+/* ── CONJUGATION EXERCISE ── */
+const conjData=[
+  {base:'가다', ans:'갔다가', ex:'친구 집에 ___ 없어서 왔어요.'},
+  {base:'쓰다', ans:'썼다가', ex:'편지를 ___ 찢었어요.'},
+  {base:'입다', ans:'입었다가', ex:'코트를 ___ 벗었어요.'},
+  {base:'끄다', ans:'껐다가', ex:'불을 ___ 켰어요.'},
+  {base:'켜다', ans:'켰다가', ex:'전원을 ___ 껐어요.'},
+  {base:'열다', ans:'열었다가', ex:'창문을 ___ 닫았어요.'},
+];
+
+/* ── ERROR DETECTION ── */
+const errData=[
+  {sent:'나는 불을 껐다가 다시 켰어요.', ok:true, exp:'✅ Правильно! Тот же субъект, противоположные глаголы.'},
+  {sent:'나는 불을 껐다가 동생이 켰어요.', ok:false, exp:'❌ Ошибка! Разные субъекты — «나» и «동생».'},
+  {sent:'신발을 신었다가 들어갔다.', ok:false, exp:'❌ Ошибка! Глаголы не противоположны — «신다» и «들어가다» не связаны нужным образом.'},
+  {sent:'문을 열었다가 닫았어요.', ok:true, exp:'✅ Правильно! Открыл → закрыл — противоположные действия.'},
+];
+let errSel={};
+
+/* ── DIALOGUE EXERCISE 3 ── */
+const dlg3Data=[
+  {prob:'카메라 전원이 안 켜져요.', hint:'배터리', model:'배터리를 뺐다가 다시 넣어 보세요.', ru:'Достаньте батарею и вставьте обратно.'},
+  {prob:'텔레비전 화면이 안 나와요.', hint:'전원', model:'전원을 껐다가 다시 켜 보세요.', ru:'Выключите и снова включите питание.'},
+  {prob:'냉장고에서 이상한 소리가 나요.', hint:'플러그', model:'플러그를 뺐다가 꽂아 보세요.', ru:'Выньте штепсель и вставьте обратно.'},
+];
+
+/* ── -는데도 MC ── */
+const ndedoMC=[
+  {q:'새로 나온 핸드폰이 ___ 아주 잘 팔려요. (비싸다)',
+   opts:['비싼데도','비쌌는데도','비싸는데도'], ans:0, ru:'Несмотря на то, что новый телефон дорогой, хорошо продаётся.'},
+  {q:'텔레비전이 고장 나서 두 번이나 ___ 화면이 안 나와요. (손보다)',
+   opts:['손본데도','손봤는데도','손보는데도'], ans:1, ru:'Чинили дважды, а экран всё равно не работает.'},
+  {q:'분명히 배운 단어___ 말하려면 생각이 안 나요. (단어)',
+   opts:['단어인데도','단어는데도','단어였는데도'], ans:0, ru:'Несмотря на то, что это изученное слово, не вспоминается.'},
+];
+let ndedoMCSel={};
+
+/* ── -는데도 FILL ── */
+const ndedoFill=[
+  {a:'열심히 공부했어요', b:'시험을 잘 못 봤어요', hint:'공부하다 → 공부했는데도', ans:'열심히 공부했는데도 시험을 잘 못 봤어요.', ru:'Несмотря на то, что усердно учился, плохо сдал экзамен.'},
+  {a:'비가 와요', b:'사람들이 나왔어요', hint:'비가 오다 → 비가 오는데도', ans:'비가 오는데도 사람들이 나왔어요.', ru:'Несмотря на дождь, люди вышли.'},
+];
+
+/* ── -더니 EXERCISE ── */
+const doniEx=[
+  {q:'서울은 지난주에는 추웠어요. 이번 주는 따뜻해요.', ans:'서울은 지난주에는 춥더니 이번 주는 따뜻해요.', ru:'На прошлой неделе в Сеуле было холодно, а на этой — тепло.'},
+  {q:'어제는 날씨가 좋았어요. 오늘은 비가 와요.', ans:'어제는 날씨가 좋더니 오늘은 비가 오네요.', ru:'Вчера погода была хорошая, а сегодня дождь.'},
+];
+
+/* ── -도록 하다 EXERCISE ── */
+const dorokuEx=[
+  {q:'다음부터는 늦지 마세요. → (도록 하세요로 바꾸세요)', ans:'다음부터는 늦지 않도록 하세요.', ru:'Пожалуйста, впредь не опаздывайте.'},
+  {q:'수리 센터에 바로 연락할게요. → (도록 하겠습니다로 바꾸세요)', ans:'수리 센터에 바로 연락하도록 하겠습니다.', ru:'Незамедлительно свяжусь с сервисным центром.'},
+];
+
+/* ── COMPREHENSIVE GRAMMAR QUIZ ── */
+const gramFinalQ=[
+  {sent:'충전을 ___ 배터리가 빨리 달아요.', opts:['했는데도','하더니','하도록'], ans:0, tip:'충전을 했는데도: несмотря на зарядку, батарея всё равно быстро садится.'},
+  {sent:'어제까지 잘 ___ 오늘 아침부터 안돼요.', opts:['됐는데도','됐다가','됐더니'], ans:2, tip:'됐더니: наблюдал, что работало → изменение'},
+  {sent:'바로 접수해 드리___.', opts:['도록 하겠습니다','는데도','더니'], ans:0, tip:'도록 하겠습니다: официальное обещание/намерение'},
+  {sent:'껐다가 다시 ___ 계속 그래요.', opts:['켰더니','켰는데도','켰다가'], ans:1, tip:'켰는데도: несмотря на то, что включили — всё равно так'},
+];
+let gramFinalSel={};
+
+/* ── SPEAKING DATA ── */
+const spkScript=[
+  {who:'staff', txt:'어서 오세요. 뭘 도와드릴까요?', hint:null},
+  {who:'user', txt:'휴대폰이 고장 난 것 같아요.', hint:'힌트: «______이/가 고장 난 것 같아요.»'},
+  {who:'staff', txt:'아, 그러세요? 어떻게 안 되세요?', hint:null},
+  {who:'user', txt:'전화가 자꾸 끊기더니 전원이 꺼져 버렸어요.', hint:'힌트: «-더니» 사용! «전화가 자꾸 끊기더니...»'},
+  {who:'staff', txt:'언제부터 그랬어요?', hint:null},
+  {who:'user', txt:'어제까지 잘 됐는데요, 오늘 아침부터 안돼요.', hint:'힌트: 시간 표현 + «는데도» 또는 «됐는데요»'},
+  {who:'staff', txt:'혹시 떨어뜨리거나 물에 빠뜨리신 적이 있습니까?', hint:null},
+  {who:'user', txt:'아니요, 그런 적 없는데요.', hint:'힌트: «아니요, 그런 적 없어요/없는데요.»'},
+  {who:'staff', txt:'네, 알겠습니다. 바로 접수해 드리도록 하겠습니다.', hint:null},
+];
+let hintUsed=false;
+
+/* ── BOSS SCENARIOS ── */
+const bossScens=[
+  {txt:'📱 어제 휴대폰을 물에 빠뜨렸어요. 오늘 아침부터 전화가 자꾸 끊겨요.',
+   ru:'Вчера уронил(а) телефон в воду. С сегодняшнего утра звонок постоянно обрывается.',
+   prod:'휴대폰', issue:'전화가 자꾸 끊겨요', when:'오늘 아침', q1:'네', q2:'아니요', q3:'아니요', q4:'아니요'},
+  {txt:'💻 며칠 전에 노트북에 커피를 쏟았어요. 화면이 흐려졌어요.',
+   ru:'Несколько дней назад пролил(а) кофе на ноутбук. Экран стал мутным.',
+   prod:'노트북', issue:'화면이 흐려졌어요', when:'며칠 전', q1:'아니요', q2:'아니요', q3:'네', q4:'아니요'},
+  {txt:'📷 그저께 카메라를 땅에 떨어뜨렸어요. 전원이 꺼져 버렸어요.',
+   ru:'Позавчера уронил(а) камеру на землю. Питание совсем погасло.',
+   prod:'카메라', issue:'전원이 꺼졌어요', when:'그저께', q1:'아니요', q2:'네', q3:'아니요', q4:'아니요'},
+  {txt:'❄️ 일주일 전부터 냉장고에서 이상한 소리가 나요. 먼지가 많아요.',
+   ru:'Уже неделю холодильник издаёт странный звук. Много пыли.',
+   prod:'냉장고', issue:'이상한 소리가 나요', when:'일주일 전', q1:'아니요', q2:'아니요', q3:'아니요', q4:'네'},
+];
+
+/* ── READING QUIZ ── */
+const rqData=[
+  {prob:'시작 버튼을 눌렀는데 세탁이 안 돼요.', ans:'① 문을 닫아 주세요.', opts:['① 문을 닫아 주세요.','② 수도꼭지를 틀어 주세요.','③ 물을 빼고 문을 여세요.']},
+  {prob:'물이 안 나와요.', ans:'② 수도꼭지를 틀어 주세요.', opts:['① 문을 닫아 주세요.','② 수도꼭지를 틀어 주세요.','⑤ 걸려 있는 물건을 꺼내고 청소해 주세요.']},
+  {prob:'탈수할 때 세탁기가 흔들려요.', ans:'⑥ 빨래를 잘 편 다음 탈수하세요.', opts:['④ 세제를 많이 넣지 마세요.','⑥ 빨래를 잘 편 다음 탈수하세요.','③ 물을 빼고 문을 여세요.']},
+];
+let rqSel={};
+
+/* ═════════ INIT ═════════ */
+window.addEventListener('DOMContentLoaded', ()=>{
+  buildSteps();
+  buildFlashcards();
+  buildVQ();
+  buildFillVocab();
+  buildConjEx();
+  buildErrDet();
+  buildDlg3();
+  buildNdedoMC();
+  buildNdedoFill();
+  buildDoniEx();
+  buildDorokuEx();
+  buildGramFinal();
+  buildSpkDlg();
+  buildReadingQ();
+  updateProg();
+});
+
+/* ═════════ NAVIGATION ═════════ */
+function go(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  sc=n; updateProg(); window.scrollTo({top:0,behavior:'smooth'});
+  if(n===8) startBoss();
+  if(n===9) showResults();
+}
+
+function buildSteps(){
+  const row=document.getElementById('steps-row');
+  row.innerHTML='';
+  for(let i=0;i<SCREENS;i++){
+    const d=document.createElement('div'); d.className='sd'; d.id='step'+i;
+    d.onclick=()=>go(i); row.appendChild(d);
+  }
+}
+
+function updateProg(){
+  const pct=Math.round(sc/(SCREENS-1)*100);
+  document.getElementById('prog-bar').style.width=pct+'%';
+  for(let i=0;i<SCREENS;i++){
+    const d=document.getElementById('step'+i);
+    if(!d) continue;
+    d.className='sd'+(i<sc?' done':i===sc?' cur':'');
+  }
+}
+
+/* ═════════ SCORE ═════════ */
+function addPts(pts){
+  let ns=parseInt(document.getElementById('sc-display').textContent.replace('⚡ ','').replace(' pt',''))+pts;
+  document.getElementById('sc-display').textContent='⚡ '+ns+' pt';
+  showScPop((pts>0?'+':'')+pts+' pt');
+  if(pts>0){ streak++; corr++; if(streak>maxStreak)maxStreak=streak;
+    if(streak===3)showAch('🔥','3연속 정답!','스트릭 달성!');
+    if(streak===5)showAch('⚡','5연속!','믿을 수 없어요!');
+  } else streak=0;
+  tot++;
+}
+function showScPop(txt){ const e=document.createElement('div'); e.className='scp'; e.textContent=txt; document.body.appendChild(e); setTimeout(()=>e.remove(),1400); }
+function showAch(i,t,s){ const a=document.getElementById('ach'); document.getElementById('ai').textContent=i; document.getElementById('at').textContent=t; document.getElementById('as').textContent=s; a.classList.add('show'); setTimeout(()=>a.classList.remove('show'),3500); }
+
+/* ═════════ HOOK ═════════ */
+const hookResp=[
+  '좋아요! Сегодня научимся говорить в сервисном центре!',
+  '맞아요! Это и есть первая грамматика урока — -았다가!',
+  '좋은 생각이에요! Сегодня узнаем нужные слова!',
+  '포기하지 마세요! Изучим всё за этот урок!'
+];
+function hookAns(i){
+  document.querySelectorAll('#s0 .btn-opt').forEach((b,j)=>{b.disabled=true; b.style.opacity=j===i?'1':'.4'; if(j===i)b.style.borderColor='var(--orange)';});
+  const fb=document.getElementById('fb-hook');
+  fb.textContent=hookResp[i]; fb.className='fb fb-tip show';
+  addPts(5);
+  setTimeout(()=>go(1),2000);
+}
+
+/* ═════════ FLASHCARDS ═════════ */
+function buildFlashcards(){
+  const g=document.getElementById('fc-grid'); g.innerHTML='';
+  fcData.forEach((d,i)=>{
+    const fc=document.createElement('div'); fc.className='fc'; fc.id='fc'+i; fc.onclick=()=>flipFC(i);
+    fc.innerHTML=`<div class="fc-inner"><div class="fc-f">${d.e}</div><div class="fc-b"><div class="fc-ko">${d.ko}</div><div class="fc-ru">${d.ru}</div><div class="fc-en">${d.en}</div><div class="fc-prob">❌ ${d.prob}</div></div></div>`;
+    g.appendChild(fc);
+  });
+}
+function flipFC(i){
+  const fc=document.getElementById('fc'+i);
+  if(!fc.classList.contains('flip')){ fc.classList.add('flip'); flipsDone++; addPts(3); document.getElementById('fcnt').textContent=flipsDone; if(flipsDone>=8){document.getElementById('fc-done').style.display='block'; showAch('🃏','카드 마스터!','8장 모두 확인!');} }
+}
+
+/* ═════════ VOCAB QUIZ ═════════ */
+function buildVQ(){
+  const c=document.getElementById('vocab-quiz'); c.innerHTML='';
+  vqData.forEach((q,qi)=>{
+    const d=document.createElement('div'); d.className='card mb16';
+    d.innerHTML=`<div style="font-size:var(--fs-lg); font-weight:700; margin-bottom:14px;">${qi+1}. «${q.q}» — что значит?</div>`
+      +q.opts.map((o,oi)=>`<button class="btn btn-opt" id="vq${qi}-${oi}" onclick="selVQ(${qi},${oi})">${o}</button>`).join('');
+    c.appendChild(d);
+  });
+}
+function selVQ(qi,oi){ vqSel[qi]=oi; document.querySelectorAll(`[id^="vq${qi}-"]`).forEach((b,j)=>{b.style.borderColor=j===oi?'var(--orange)':''; b.style.background=j===oi?'rgba(255,107,43,0.12)':''; }); }
+function checkVQ(){
+  let ok=true;
+  vqData.forEach((q,qi)=>{
+    const sel=vqSel[qi];
+    document.querySelectorAll(`[id^="vq${qi}-"]`).forEach((b,j)=>{b.className='btn btn-opt';});
+    if(sel===undefined){ok=false;return;}
+    document.getElementById(`vq${qi}-${sel}`).className='btn btn-opt '+(sel===q.ans?'sc':'sw');
+    if(sel!==q.ans){document.getElementById(`vq${qi}-${q.ans}`).className='btn btn-opt sc'; ok=false;}
+    addPts(sel===q.ans?10:-3);
+  });
+  const fb=document.getElementById('fb-vq');
+  fb.textContent=ok?'🎉 Отлично! Все правильно!':'❌ Есть ошибки. Правильные ответы выделены зелёным.';
+  fb.className='fb '+(ok?'fb-ok':'fb-no')+' show';
+  if(ok)showAch('📖','어휘 마스터!','모든 뜻을 알았어요!');
+}
+
+/* ═════════ FILL VOCAB ═════════ */
+function buildFillVocab(){
+  const c=document.getElementById('fill-vocab'); c.innerHTML='';
+  fvData.forEach((d,i)=>{
+    const row=document.createElement('div'); row.className='card mb8';
+    const parts=d.sent.split('___');
+    row.innerHTML=`<div style="font-size:var(--fs-base); margin-bottom:6px;">${i+1}. ${parts[0]}<input class="inp" id="fv${i}" style="width:160px;" placeholder="?">${parts[1]}</div><div class="ru-note">${d.ru}</div>`;
+    c.appendChild(row);
+  });
+}
+function checkFillVocab(){
+  let ok=true;
+  fvData.forEach((d,i)=>{
+    const inp=document.getElementById('fv'+i); inp.classList.remove('ok','no');
+    if(inp.value.trim()===d.ans){inp.classList.add('ok');addPts(8);}
+    else{inp.classList.add('no');ok=false;addPts(-2);}
+  });
+  const fb=document.getElementById('fb-fv');
+  if(!ok){const ans=fvData.map((d,i)=>document.getElementById('fv'+i).classList.contains('no')?`${i+1}: ${d.ans}`:'').filter(Boolean); fb.textContent='❌ Ошибки. Ответы: '+ans.join('; ');}
+  else fb.textContent='🎉 Все правильно!';
+  fb.className='fb '+(ok?'fb-ok':'fb-no')+' show';
+}
+
+/* ═════════ CONJUGATION ═════════ */
+function buildConjEx(){
+  const c=document.getElementById('conj-ex'); c.innerHTML='';
+  conjData.forEach((d,i)=>{
+    const r=document.createElement('div'); r.style.cssText='display:grid;grid-template-columns:120px 1fr 1fr;gap:12px;align-items:center;padding:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;margin-bottom:8px;font-size:var(--fs-base);';
+    r.innerHTML=`<span style="color:var(--orange2);font-weight:700;">${d.base}</span><input class="inp" id="cj${i}" placeholder="${d.base.slice(0,-1)}..." style="width:100%;"/><span style="color:#64748B;font-size:var(--fs-sm);">${d.ex}</span>`;
+    c.appendChild(r);
+  });
+}
+function checkConj(){
+  let ok=true;
+  conjData.forEach((d,i)=>{ const inp=document.getElementById('cj'+i); inp.classList.remove('ok','no'); if(inp.value.trim()===d.ans){inp.classList.add('ok');addPts(8);}else{inp.classList.add('no');ok=false;} });
+  const fb=document.getElementById('fb-conj');
+  if(!ok){const wrong=conjData.map((d,i)=>document.getElementById('cj'+i).classList.contains('no')?`${d.base}→${d.ans}`:'').filter(Boolean); fb.textContent='❌ Ответы: '+wrong.join(', '); fb.className='fb fb-no show';}
+  else{fb.textContent='🎉 Все спряжения правильные!'; fb.className='fb fb-ok show'; showAch('✍️','문법 형태 마스터!','');}
+}
+
+/* ═════════ ERROR DETECTION ═════════ */
+function buildErrDet(){
+  const c=document.getElementById('err-det'); c.innerHTML='';
+  errData.forEach((d,i)=>{
+    const r=document.createElement('div'); r.className='card mb8';
+    r.innerHTML=`<div style="font-size:var(--fs-lg);margin-bottom:12px;">${i+1}. ${d.sent}</div>
+    <div class="tog">
+      <input type="radio" name="er${i}" id="er${i}y" value="ok"><label for="er${i}y">✅ 맞아요</label>
+      <input type="radio" name="er${i}" id="er${i}n" value="no"><label for="er${i}n">❌ 틀려요</label>
+    </div>
+    <div id="er-exp${i}" class="fb mt8"></div>`;
+    c.appendChild(r);
+  });
+}
+function checkErrDet(){
+  let ok=true;
+  errData.forEach((d,i)=>{
+    const sel=document.querySelector(`input[name="er${i}"]:checked`);
+    const expEl=document.getElementById('er-exp'+i);
+    if(!sel){expEl.textContent='⚠️ Выберите ответ!'; expEl.className='fb fb-tip show'; ok=false; return;}
+    const correct=(sel.value==='ok')===d.ok;
+    expEl.textContent=d.exp; expEl.className='fb '+(correct?'fb-ok':'fb-no')+' show';
+    if(correct)addPts(8); else{addPts(-2);ok=false;}
+  });
+  const fb=document.getElementById('fb-err');
+  fb.textContent=ok?'🎉 Все ошибки найдены правильно!':'❌ Есть ошибки — читайте объяснения выше.';
+  fb.className='fb '+(ok?'fb-ok':'fb-no')+' show';
+}
+
+/* ═════════ DIALOGUE EX 3 ═════════ */
+function buildDlg3(){
+  const c=document.getElementById('dlg-ex3'); c.innerHTML='';
+  dlg3Data.forEach((d,i)=>{
+    const r=document.createElement('div'); r.className='card mb8';
+    r.innerHTML=`<div style="font-size:var(--fs-base); color:#94A3B8; margin-bottom:8px;">💬 A: ${d.prob}</div>
+    <div style="font-size:var(--fs-sm); color:#64748B; margin-bottom:10px;">Подсказка: используйте «${d.hint}»</div>
+    <input class="inp" id="d3-${i}" placeholder="그럼......" style="width:100%;"/>
+    <div style="font-size:var(--fs-sm); color:#64748B; margin-top:6px;">${d.ru}</div>`;
+    c.appendChild(r);
+  });
+}
+function checkDlgEx3(){
+  let ok=true;
+  dlg3Data.forEach((d,i)=>{
+    const inp=document.getElementById('d3-'+i); inp.classList.remove('ok','no');
+    const val=inp.value.trim();
+    const hasGram=val.includes('았다가')||val.includes('었다가')||val.includes('다가');
+    if(hasGram){inp.classList.add('ok');addPts(10);}
+    else{inp.classList.add('no');ok=false;addPts(-2);}
+  });
+  const fb=document.getElementById('fb-dlg3');
+  if(!ok){fb.textContent='❌ Используйте -았다가/었다가! Образцы: '+dlg3Data.map(d=>d.model).join(' / '); fb.className='fb fb-tip show';}
+  else{fb.textContent='🎉 Отлично! Вы правильно использовали -았다가!'; fb.className='fb fb-ok show';}
+}
+
+/* ═════════ -는데도 MC ═════════ */
+function buildNdedoMC(){
+  const c=document.getElementById('ndedo-mc'); c.innerHTML='';
+  ndedoMC.forEach((q,qi)=>{
+    const d=document.createElement('div'); d.className='card mb16';
+    d.innerHTML=`<div style="font-size:var(--fs-lg); font-weight:700; margin-bottom:8px;">${qi+1}. ${q.q}</div>
+    <div class="ru-note mb8">${q.ru}</div>`
+    +q.opts.map((o,oi)=>`<button class="btn btn-opt" id="nm${qi}-${oi}" onclick="selNM(${qi},${oi})">${o}</button>`).join('');
+    c.appendChild(d);
+  });
+}
+function selNM(qi,oi){ ndedoMCSel[qi]=oi; document.querySelectorAll(`[id^="nm${qi}-"]`).forEach((b,j)=>{b.style.borderColor=j===oi?'var(--orange)':''; b.style.background=j===oi?'rgba(255,107,43,0.1)':'';}); }
+function checkNdedoMC(){
+  let ok=true;
+  ndedoMC.forEach((q,qi)=>{
+    const sel=ndedoMCSel[qi];
+    document.querySelectorAll(`[id^="nm${qi}-"]`).forEach(b=>b.className='btn btn-opt');
+    if(sel===undefined){ok=false;return;}
+    document.getElementById(`nm${qi}-${sel}`).className='btn btn-opt '+(sel===q.ans?'sc':'sw');
+    if(sel!==q.ans){document.getElementById(`nm${qi}-${q.ans}`).className='btn btn-opt sc';ok=false;}
+    addPts(sel===q.ans?12:-3);
+  });
+  const fb=document.getElementById('fb-ndedo');
+  fb.textContent=ok?'🎉 Все формы выбраны правильно!':'❌ Есть ошибки. Правильные ответы выделены.';
+  fb.className='fb '+(ok?'fb-ok':'fb-no')+' show';
+  if(ok)showAch('📐','는데도 마스터!','');
+}
+
+/* ═════════ -는데도 FILL ═════════ */
+function buildNdedoFill(){
+  const c=document.getElementById('ndedo-fill'); c.innerHTML='';
+  ndedoFill.forEach((d,i)=>{
+    const r=document.createElement('div'); r.className='card mb8';
+    r.innerHTML=`<div style="font-size:var(--fs-base); margin-bottom:8px;">${i+1}. ${d.a} + ${d.b}</div>
+    <div class="ru-note mb8">Подсказка: ${d.hint}</div>
+    <input class="inp" id="nf${i}" placeholder="-는데도로 연결하세요" style="width:100%;"/>
+    <div style="font-size:var(--fs-sm); color:#64748B; margin-top:6px;">${d.ru}</div>`;
+    c.appendChild(r);
+  });
+}
+function checkNdedoFill(){
+  let ok=true;
+  ndedoFill.forEach((d,i)=>{
+    const inp=document.getElementById('nf'+i); inp.classList.remove('ok','no');
+    const val=inp.value.trim();
+    if(val.includes('는데도')||val.includes('ㄴ데도')||val.includes('인데도')){inp.classList.add('ok');addPts(10);}
+    else{inp.classList.add('no');ok=false;addPts(-3);}
+  });
+  const fb=document.getElementById('fb-ndedo2');
+  if(!ok){fb.textContent='❌ Используйте -는데도! Образцы: '+ndedoFill.map(d=>d.ans).join(' / '); fb.className='fb fb-tip show';}
+  else{fb.textContent='🎉 Отлично!'; fb.className='fb fb-ok show';}
+}
+
+/* ═════════ GRAMMAR TAB ═════════ */
+function showGtab(n){
+  document.getElementById('gp0').style.display=n===0?'block':'none';
+  document.getElementById('gp1').style.display=n===1?'block':'none';
+  document.getElementById('gtab0').className='tab-btn'+(n===0?' active':'');
+  document.getElementById('gtab1').className='tab-btn'+(n===1?' active':'');
+}
+
+/* ═════════ -더니 EXERCISE ═════════ */
+function buildDoniEx(){
+  const c=document.getElementById('doni-ex'); c.innerHTML='';
+  doniEx.forEach((d,i)=>{
+    const r=document.createElement('div'); r.className='card mb8';
+    r.innerHTML=`<div style="font-size:var(--fs-base); margin-bottom:6px;">${i+1}. Соедините: ${d.q}</div>
+    <div class="ru-note mb8">${d.ru}</div>
+    <input class="inp" id="dn${i}" placeholder="-더니로 연결하세요" style="width:100%;"/>`;
+    c.appendChild(r);
+  });
+}
+function checkDoni(){
+  let ok=true;
+  doniEx.forEach((d,i)=>{
+    const inp=document.getElementById('dn'+i); inp.classList.remove('ok','no');
+    if(inp.value.trim().includes('더니')){inp.classList.add('ok');addPts(10);}
+    else{inp.classList.add('no');ok=false;addPts(-3);}
+  });
+  const fb=document.getElementById('fb-doni');
+  if(!ok){fb.textContent='❌ Используйте -더니! Образцы: '+doniEx.map(d=>d.ans).join(' / '); fb.className='fb fb-tip show';}
+  else{fb.textContent='🎉 Правильно использовали -더니!'; fb.className='fb fb-ok show';}
+}
+
+/* ═════════ -도록 하다 EXERCISE ═════════ */
+function buildDorokuEx(){
+  const c=document.getElementById('doroku-ex'); c.innerHTML='';
+  dorokuEx.forEach((d,i)=>{
+    const r=document.createElement('div'); r.className='card mb8';
+    r.innerHTML=`<div style="font-size:var(--fs-base); margin-bottom:6px;">${i+1}. ${d.q}</div>
+    <div class="ru-note mb8">${d.ru}</div>
+    <input class="inp" id="dk${i}" placeholder="-도록 하다로 바꾸세요" style="width:100%;"/>`;
+    c.appendChild(r);
+  });
+}
+function checkDoroku(){
+  let ok=true;
+  dorokuEx.forEach((d,i)=>{
+    const inp=document.getElementById('dk'+i); inp.classList.remove('ok','no');
+    if(inp.value.trim().includes('도록')){inp.classList.add('ok');addPts(10);}
+    else{inp.classList.add('no');ok=false;addPts(-3);}
+  });
+  const fb=document.getElementById('fb-doroku');
+  if(!ok){fb.textContent='❌ Используйте -도록! Образцы: '+dorokuEx.map(d=>d.ans).join(' / '); fb.className='fb fb-tip show';}
+  else{fb.textContent='🎉 Отлично! -도록 하다 усвоено!'; fb.className='fb fb-ok show';}
+}
+
+/* ═════════ GRAMMAR FINAL QUIZ ═════════ */
+function buildGramFinal(){
+  const c=document.getElementById('gram-final'); c.innerHTML='';
+  gramFinalQ.forEach((q,qi)=>{
+    const d=document.createElement('div'); d.className='card mb16';
+    d.innerHTML=`<div style="font-size:var(--fs-lg); font-weight:700; margin-bottom:12px;">${qi+1}. ${q.sent}</div>`
+    +q.opts.map((o,oi)=>`<button class="btn btn-opt" id="gf${qi}-${oi}" onclick="selGF(${qi},${oi})">${o}</button>`).join('')
+    +`<div id="gf-tip${qi}" class="fb mt8"></div>`;
+    c.appendChild(d);
+  });
+}
+function selGF(qi,oi){ gramFinalSel[qi]=oi; document.querySelectorAll(`[id^="gf${qi}-"]`).forEach((b,j)=>{b.style.borderColor=j===oi?'var(--orange)':''; b.style.background=j===oi?'rgba(255,107,43,0.1)':'';}); }
+function checkGramFinal(){
+  let ok=true;
+  gramFinalQ.forEach((q,qi)=>{
+    const sel=gramFinalSel[qi];
+    document.querySelectorAll(`[id^="gf${qi}-"]`).forEach(b=>b.className='btn btn-opt');
+    const tip=document.getElementById('gf-tip'+qi);
+    if(sel===undefined){tip.textContent='⚠️ Выберите!'; tip.className='fb fb-tip show'; ok=false; return;}
+    document.getElementById(`gf${qi}-${sel}`).className='btn btn-opt '+(sel===q.ans?'sc':'sw');
+    tip.textContent=(sel===q.ans?'✅ ':'❌ ')+q.tip; tip.className='fb '+(sel===q.ans?'fb-ok':'fb-no')+' show';
+    if(sel!==q.ans){document.getElementById(`gf${qi}-${q.ans}`).className='btn btn-opt sc';ok=false;}
+    addPts(sel===q.ans?12:-3);
+  });
+  const fb=document.getElementById('fb-gf');
+  fb.textContent=ok?'🏆 Все 4 грамматики усвоены! Отличная работа!':'❌ Повторите объяснения и попробуйте снова.';
+  fb.className='fb '+(ok?'fb-ok':'fb-no')+' show';
+  if(ok)showAch('🏆','문법 마스터!','4가지 문법 완료!');
+}
+
+/* ═════════ SPEAKING ═════════ */
+function buildSpkDlg(){ spkStep=0; renderSpk(); }
+function renderSpk(){
+  const c=document.getElementById('spk-dlg'); c.innerHTML='';
+  spkScript.slice(0,spkStep+1).forEach(s=>{
+    const row=document.createElement('div'); row.className='msg'+(s.who==='user'?' u':'');
+    row.innerHTML=`<div class="av ${s.who==='staff'?'av-s':'av-u'}">${s.who==='staff'?'👔':'🙋'}</div>
+    <div class="bbl ${s.who==='staff'?'bbl-s':'bbl-u'}">${s.txt}</div>`;
+    c.appendChild(row);
+  });
+  c.scrollTop=c.scrollHeight;
+  const isUser=spkScript[spkStep].who==='user';
+  document.getElementById('hint-btn-spk').style.display=isUser?'flex':'none';
+  document.getElementById('hint-box-spk').style.display='none';
+  hintUsed=false;
+  if(spkStep>=spkScript.length-1){ document.getElementById('spk-next-btn').textContent='완료! ✅'; document.getElementById('spk-next-btn').onclick=()=>{addPts(20);showAch('🎤','대화 완료!','수리 센터 롤플레이 성공!');}; }
+}
+function nextSpkStep(){ if(spkStep<spkScript.length-1){ if(spkScript[spkStep].who==='user')addPts(hintUsed?5:10); spkStep++; renderSpk(); } }
+function showHintSpk(){ const h=spkScript[spkStep]?.hint; if(!h)return; document.getElementById('hint-content-spk').textContent=h; document.getElementById('hint-box-spk').style.display='block'; if(!hintUsed){addPts(-5);hintUsed=true;} }
+
+/* ═════════ DRAG DROP ═════════ */
+let dragEl=null;
+document.addEventListener('dragstart',e=>{if(e.target.classList.contains('drag-item')){dragEl=e.target; e.target.style.opacity='.5';}});
+document.addEventListener('dragend',e=>{if(e.target.classList.contains('drag-item'))e.target.style.opacity='1';});
+function dov(e){e.preventDefault();e.currentTarget.classList.add('over');}
+function dlv(e){e.currentTarget.classList.remove('over');}
+function drp(e){
+  e.preventDefault(); const z=e.currentTarget; z.classList.remove('over');
+  if(!dragEl)return;
+  const cause=dragEl.dataset.c, accept=z.dataset.a;
+  if(cause===accept){ z.classList.add('filled'); z.innerHTML=z.innerHTML.replace('<span class="tgray">사유</span>',`<strong class="tgreen">${cause} ✅</strong>`); z.innerHTML=z.innerHTML.replace('사유',`<strong class="tgreen">${cause} ✅</strong>`); dragEl.classList.add('used'); addPts(10); const fb=document.getElementById('fb-drag'); const allDone=[...document.querySelectorAll('.drop-z')].every(d=>d.classList.contains('filled')); if(allDone){fb.textContent='🎉 Все причины правильно связаны!'; fb.className='fb fb-ok show'; showAch('🔗','연결 완료!','');} }
+  else{ z.classList.add('wrong-drop'); setTimeout(()=>z.classList.remove('wrong-drop'),500); const fb=document.getElementById('fb-drag'); fb.textContent=`❌ «${cause}» не подходит сюда. Попробуйте ещё!`; fb.className='fb fb-no show'; addPts(-3); }
+  dragEl=null;
+}
+
+/* ═════════ READING QUIZ ═════════ */
+function buildReadingQ(){
+  const c=document.getElementById('reading-quiz'); c.innerHTML='';
+  rqData.forEach((q,qi)=>{
+    const d=document.createElement('div'); d.className='card mb12';
+    d.innerHTML=`<div style="font-size:var(--fs-base); font-weight:700; margin-bottom:10px;">${qi+1}. ${q.prob}</div>`
+    +q.opts.map((o,oi)=>`<button class="btn btn-opt" id="rq${qi}-${oi}" onclick="selRQ(${qi},${oi})">${o}</button>`).join('');
+    c.appendChild(d);
+  });
+}
+function selRQ(qi,oi){ rqSel[qi]=oi; document.querySelectorAll(`[id^="rq${qi}-"]`).forEach((b,j)=>{b.style.borderColor=j===oi?'var(--orange)':''; b.style.background=j===oi?'rgba(255,107,43,0.1)':'';}); }
+function checkReadingQ(){
+  let ok=true;
+  rqData.forEach((q,qi)=>{
+    const sel=rqSel[qi];
+    document.querySelectorAll(`[id^="rq${qi}-"]`).forEach(b=>b.className='btn btn-opt');
+    if(sel===undefined){ok=false;return;}
+    const correct=q.opts[sel]===q.ans;
+    document.getElementById(`rq${qi}-${sel}`).className='btn btn-opt '+(correct?'sc':'sw');
+    if(!correct){const ansIdx=q.opts.indexOf(q.ans); if(ansIdx>=0)document.getElementById(`rq${qi}-${ansIdx}`).className='btn btn-opt sc'; ok=false;}
+    addPts(correct?12:-3);
+  });
+  const fb=document.getElementById('fb-rq');
+  fb.textContent=ok?'🎉 Текст понят правильно!':'❌ Перечитайте таблицу и попробуйте снова.';
+  fb.className='fb '+(ok?'fb-ok':'fb-no')+' show';
+}
+
+/* ═════════ BOSS LEVEL ═════════ */
+function loadBossScen(i){
+  bossScen=i; const s=bossScens[i];
+  document.getElementById('scenario-txt').textContent=s.txt;
+  document.getElementById('scenario-ru').textContent=s.ru;
+  document.getElementById('f-prod').value=''; document.getElementById('f-issue').value=''; document.getElementById('f-when').value='';
+  ['bq1','bq2','bq3','bq4'].forEach(n=>document.querySelectorAll(`input[name="${n}"]`).forEach(r=>r.checked=false));
+  document.getElementById('fb-boss').className='fb';
+}
+function startBoss(){
+  if(bossTimerID)clearInterval(bossTimerID);
+  bossTime=60; document.getElementById('timer-disp').textContent=60; document.getElementById('timer-disp').classList.remove('urgent');
+  loadBossScen(Math.floor(Math.random()*bossScens.length));
+  bossTimerID=setInterval(()=>{ bossTime--; document.getElementById('timer-disp').textContent=bossTime; if(bossTime<=15)document.getElementById('timer-disp').classList.add('urgent'); if(bossTime<=0){clearInterval(bossTimerID); const fb=document.getElementById('fb-boss'); fb.textContent='⏰ Время вышло! Попробуйте ещё.'; fb.className='fb fb-no show';} },1000);
+}
+function newBossScenario(){ if(bossTimerID)clearInterval(bossTimerID); startBoss(); }
+function submitBoss(){
+  if(bossTimerID)clearInterval(bossTimerID);
+  const s=bossScens[bossScen]; let pts=0; const errs=[];
+  if(document.getElementById('f-prod').value===s.prod)pts+=8; else errs.push(`제품: ${s.prod}`);
+  if(document.getElementById('f-when').value===s.when)pts+=8; else errs.push(`언제: ${s.when}`);
+  if(document.getElementById('f-issue').value.trim().length>3)pts+=10;
+  ['q1','q2','q3','q4'].forEach((q,i)=>{ const v=document.querySelector(`input[name="bq${i+1}"]:checked`)?.value; const ex=[s.q1,s.q2,s.q3,s.q4][i]; if(v===ex)pts+=5; else errs.push(`확인${i+1}: ${ex}`); });
+  if(bossTime>30)pts+=10;
+  addPts(pts);
+  const fb=document.getElementById('fb-boss');
+  if(!errs.length){fb.textContent=`🎉 완벽해요! +${pts}점! Отличная работа!`; fb.className='fb fb-ok show'; showAch('🏆','Boss 클리어!','수리 신청서 완성!');}
+  else{fb.textContent=`📋 Исправьте: ${errs.join(', ')} (+${pts}점)`; fb.className='fb fb-tip show';}
+}
+
+/* ═════════ RESULTS ═════════ */
+function showResults(){
+  const curSc=parseInt(document.getElementById('sc-display').textContent.replace('⚡ ','').replace(' pt',''));
+  document.getElementById('res-score').textContent=curSc;
+  document.getElementById('res-acc').textContent=tot>0?Math.round(corr/tot*100)+'%':'—';
+  document.getElementById('res-str').textContent=maxStreak;
+  const mins=Math.round((Date.now()-startTime)/60000);
+  document.getElementById('res-time').textContent=mins+'мин';
+  const stars=curSc>=200?3:curSc>=100?2:curSc>=40?1:0;
+  setTimeout(()=>{for(let i=1;i<=stars;i++)setTimeout(()=>document.getElementById('star'+i).classList.add('on'),(i-1)*450);},300);
+  if(stars===3)showAch('🌟','만점 달성!','오늘 수업 완벽 완료!');
+}
+
+function restartAll(){
+  sc=0; streak=0; maxStreak=0; corr=0; tot=0; flipsDone=0; spkStep=0; bossScen=0;
+  vqSel={}; gramFinalSel={}; ndedoMCSel={}; rqSel={}; errSel={};
+  document.getElementById('sc-display').textContent='⚡ 0 pt';
+  document.getElementById('fcnt').textContent='0';
+  if(bossTimerID)clearInterval(bossTimerID);
+  buildFlashcards(); buildSpkDlg(); startTime=Date.now();
+  go(0);
+}
+</script>
+</body>
+</html>
